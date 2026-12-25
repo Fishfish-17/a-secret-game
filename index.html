@@ -646,7 +646,7 @@ function renderActivity(){
 'use strict';
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
 const popup=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const bgm=\$\('bgm'\),bgmTracks={plane:'./flight.wav',town:'./flight.wav',cafe:'./flight.wav',bay:'./flight.wav',snow:'./aurora.wav',feast:'./aurora.wav',falls:'./aurora.wav',aurora:'./aurora.wav',roofs:'./aurora.wav',church:'./cathedral-bgm.mp3',spa:'./lagoon.wav',boat:'./flight.wav',home:'./flight.wav'};
+const bgm=$('bgm'),bgmTracks={plane:'./flight.wav',town:'./flight.wav',cafe:'./flight.wav',bay:'./flight.wav',snow:'./aurora.wav',feast:'./aurora.wav',falls:'./aurora.wav',aurora:'./aurora.wav',roofs:'./aurora.wav',church:'./cathedral-bgm.mp3',spa:'./lagoon.wav',boat:'./flight.wav',home:'./flight.wav'};
 // 按旅行日期搭配不同听感。24日使用平安夜段落，25日使用圣诞节段落。
 const bgmDayProfiles={22:{src:'./flight.wav',rate:1.00,volume:.62,start:0},23:{src:'./flight.wav',rate:.92,volume:.58,start:9},24:{src:'./aurora.wav',rate:.80,volume:.64,start:18},25:{src:'./lagoon.wav',rate:1.08,volume:.66,start:31},27:{src:'./lagoon.wav',rate:.94,volume:.58,start:52},28:{src:'./aurora.wav',rate:1.14,volume:.56,start:67},0:{src:'./flight.wav',rate:.86,volume:.52,start:23}};
 let bgmTrack='',bgmDay=-1,bgmFadeTimer=0,bgmUnlocked=false;
