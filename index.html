@@ -1182,6 +1182,17 @@ $('openTip').hidden=true;
  const boxes=[...form.querySelectorAll('input')];
  boxes[0].focus();
  boxes.forEach((box,index)=>{
+  box.addEventListener('paste',event=>{
+   const digits=(event.clipboardData?.getData('text')||'').replace(/\D/g,'').slice(0,4);
+   if(digits.length<2)return;
+   event.preventDefault();
+   boxes.forEach((item,n)=>item.value=digits[n]||'');
+   if(digits.length===4){
+    if(digits==='2022'){gate.remove();return}
+    boxes.forEach(item=>item.value='');
+    form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');boxes[0].focus();
+   }else boxes[digits.length].focus();
+  });
   box.addEventListener('input',()=>{
    box.value=box.value.replace(/\D/g,'').slice(-1);
    if(box.value&&index<boxes.length-1)boxes[index+1].focus();
@@ -1192,6 +1203,11 @@ $('openTip').hidden=true;
    }
   });
   box.addEventListener('keydown',event=>{
+   if(event.key==='Enter'){
+    event.preventDefault();
+    const digits=boxes.map(item=>item.value).join('');
+    if(digits==='2022'){gate.remove();return}
+   }
    if(event.key==='Backspace'&&!box.value&&index>0){boxes[index-1].value='';boxes[index-1].focus()}
   });
  });
