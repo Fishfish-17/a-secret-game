@@ -120,6 +120,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 <dialog id="dialog" aria-label="旅行手记"></dialog>
 
 </main>
+<audio id="bgm" preload="auto" loop></audio>
 <script>
 // 每一行依次为地点、日期、场景、路线长度和互动列表。
 // 互动点依次写横坐标、脚下纵坐标、道具、动作、互动方式、完成对白、照片。
@@ -574,6 +575,13 @@ function renderActivity(){
 'use strict';
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
 const popup=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bgm=$('bgm'),bgmTracks={plane:'flight.wav',town:'flight.wav',cafe:'flight.wav',bay:'flight.wav',snow:'aurora.wav',feast:'aurora.wav',falls:'aurora.wav',aurora:'aurora.wav',roofs:'aurora.wav',church:'lagoon.wav',spa:'lagoon.wav',boat:'flight.wav',home:'flight.wav'};
+let bgmTrack='';
+function syncBgm(){
+ let src=bgmTracks[kind]||'flight.wav';
+ if(bgmTrack!==src){bgm.src=src;bgmTrack=src;bgm.currentTime=0}
+ if(bgm.paused)bgm.play().catch(()=>{});
+}
 const touchUI=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
@@ -623,6 +631,7 @@ function refresh(){
  $('use').textContent=activity?icons[activity.game]:'互动';
  $('use').disabled=!!activity&&['wipe','roll','focus','stars'].includes(activity.game);
  $('leave').hidden=!activity;
+ syncBgm();
 }
 function enter(reset=true){
  flush();phase='street';activity=null;
@@ -935,6 +944,8 @@ popup.oncancel=e=>{e.preventDefault();closeDialog()};
 $('book').onclick=()=>showPhoto(captured.length-1);
 $('help').onclick=help;
 restore();resize();enter(false);
+document.addEventListener('pointerdown',syncBgm,{passive:true});
+document.addEventListener('keydown',syncBgm,{passive:true});
 if(finished)ending();else if(!step&&!chapter)bubble('鱼鱼：脑挠，相机在前面那个红箱子里。',3.3);
 requestAnimationFrame(frameLoop);
 $('openTip').hidden=true;
