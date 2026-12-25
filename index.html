@@ -674,7 +674,8 @@ function syncBgm(){
  }else{bgm.playbackRate=profile.rate;if(bgm.paused)startBgm();}
 }
 bgm.addEventListener('error',()=>{if(bgmTrack!=='flight.wav'){bgmTrack='';bgm.src='flight.wav';bgm.load();startBgm()}});const touchUI=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const testMode=new URLSearchParams(location.search).has('test');`r`nconst storeKey='naonao.iceland.journey.v1';
+const testMode=new URLSearchParams(location.search).has('test');
+const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
@@ -1178,6 +1179,7 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
 
 
 
