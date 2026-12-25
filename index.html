@@ -635,12 +635,32 @@ function renderActivity(){
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(x,a));
 const popup=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bgm=$('bgm'),bgmTracks={plane:'flight.wav',town:'flight.wav',cafe:'flight.wav',bay:'flight.wav',snow:'aurora.wav',feast:'aurora.wav',falls:'aurora.wav',aurora:'aurora.wav',roofs:'aurora.wav',church:'lagoon.wav',spa:'lagoon.wav',boat:'flight.wav',home:'flight.wav'};
-let bgmTrack='';
+let bgmTrack='',bgmFadeTimer=0,bgmUnlocked=false;
+bgm.volume=.72;
+function fadeBgm(target=.72,duration=420){
+ clearInterval(bgmFadeTimer);
+ const start=bgm.volume, began=performance.now();
+ bgmFadeTimer=setInterval(()=>{
+  const t=Math.min(1,(performance.now()-began)/duration);
+  bgm.volume=start+(target-start)*t;
+  if(t>=1){clearInterval(bgmFadeTimer);bgmFadeTimer=0}
+ },30);
+}
+function startBgm(){
+ if(!bgm.src)return;
+ const play=bgm.play();
+ if(play&&play.then)play.then(()=>{bgmUnlocked=true;fadeBgm(.72,420)}).catch(()=>{});
+}
 function syncBgm(){
  let src=bgmTracks[kind]||'flight.wav';
- if(bgmTrack!==src){bgm.src=src;bgmTrack=src;bgm.currentTime=0}
- if(bgm.paused)bgm.play().catch(()=>{});
+ if(bgmTrack!==src){
+  bgmTrack=src;fadeBgm(0,180);
+  bgm.pause();bgm.src=src;bgm.load();bgm.currentTime=0;
+  bgm.addEventListener('canplay',startBgm,{once:true});
+  setTimeout(startBgm,80);
+ }else if(bgm.paused)startBgm();
 }
+bgm.addEventListener('error',()=>{if(bgmTrack!=='flight.wav'){bgmTrack='';bgm.src='flight.wav';bgm.load();startBgm()}});
 const touchUI=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
