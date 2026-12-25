@@ -1064,11 +1064,12 @@ const originalPhotos={
 const photoTotal=route.reduce((total,scene)=>total+scene[4].filter(task=>task[5]&&task[6]).length,0);
 let encryptedPhotosPromise=null;
 const decryptedPhotos=new Map();
+const photoUrls=new Map();
 async function loadEncryptedPhotos(){
  if(encryptedPhotosPromise)return encryptedPhotosPromise;
  encryptedPhotosPromise=(async()=>{
   try{
-   const response=await fetch('photos.enc',{cache:'no-store'});
+   const response=await fetch('photos.enc',{cache:'force-cache'});
    if(!response.ok)throw new Error('photo bundle unavailable');
    const buffer=await response.arrayBuffer(),bytes=new Uint8Array(buffer),view=new DataView(buffer);
    let offset=0;
@@ -1077,6 +1078,7 @@ async function loadEncryptedPhotos(){
    const count=bytes[offset++];
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('2022'));
    const key=await crypto.subtle.importKey('raw',digest,{name:'AES-GCM'},false,['decrypt']);
+   const pending=[];
    for(let n=0;n<count;n++){
     if(offset+2>bytes.length)break;
     const nameLength=view.getUint16(offset,true);offset+=2;
@@ -1087,11 +1089,11 @@ async function loadEncryptedPhotos(){
     const cipherLength=view.getUint32(offset,true);offset+=4;
     if(offset+cipherLength>bytes.length)break;
     const ciphertext=bytes.slice(offset,offset+cipherLength);offset+=cipherLength;
-    try{
-     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ciphertext);
+    pending.push(crypto.subtle.decrypt({name:'AES-GCM',iv},key,ciphertext).then(plain=>{
      decryptedPhotos.set(name,new Blob([plain],{type:mimeByte===1?'image/jpeg':'application/octet-stream'}));
-    }catch(error){console.warn('photo entry could not be decrypted',name,error)}
+    }).catch(error=>console.warn('photo entry could not be decrypted',name,error)));
    }
+   await Promise.all(pending);
   }catch(error){
    encryptedPhotosPromise=null;
    throw error;
@@ -1102,14 +1104,21 @@ async function loadEncryptedPhotos(){
 async function photoUrlFor(id){
  const name=originalPhotos[id];
  if(!name)return null;
+ if(photoUrls.has(id))return photoUrls.get(id);
  await loadEncryptedPhotos();
  const blob=decryptedPhotos.get(name);
- return blob?URL.createObjectURL(blob):null;
+ const url=blob?URL.createObjectURL(blob):null;
+ if(url)photoUrls.set(id,url);
+ return url;
 }
 async function showPhoto(i,newly=false,note=''){
  if(!captured.length){dialog('旅行相册',['第一张照片在去程的舷窗旁。完成取景后，照片会留在这里。'],[['合上',closeDialog,true]]);return}
- albumIndex=(i+captured.length)%captured.length;
- let id=captured[albumIndex],data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id)),img=new Image();
+ const orderedCaptured=[...captured].sort((a,b)=>{
+  const planeA=route[0][4].some(t=>t[5]&&t[6]===a),planeB=route[0][4].some(t=>t[5]&&t[6]===b);
+  return Number(planeB)-Number(planeA);
+ });
+ albumIndex=(i+orderedCaptured.length)%orderedCaptured.length;
+ let id=orderedCaptured[albumIndex],data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id)),img=new Image();
  img.alt=captions[id];
  if(snapshots.has(id)){
   img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated';img.className=originalPhotos[id]?'photo-loading':'photo-fallback';
@@ -1121,8 +1130,8 @@ async function showPhoto(i,newly=false,note=''){
    img.src=pic.toDataURL();chapter=old;back=oldBack;kind=oldKind;world=oldWorld;
   }else img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540"><rect width="100%" height="100%" fill="#0c172c"/><text x="50%" y="50%" fill="#eac18a" text-anchor="middle" font-size="28">照片正在加载</text></svg>');
  }
- const page='12.'+data[1]+'　'+id.slice(0,2)+':'+id.slice(3,5)+'　·　'+(albumIndex+1)+' / '+captured.length;
- const commands=newly||captured.length===1?[]:[['上一张',()=>showPhoto(albumIndex-1)],['下一张',()=>showPhoto(albumIndex+1)]];
+ const page='12.'+data[1]+'　'+id.slice(0,2)+':'+id.slice(3,5)+'　·　'+(albumIndex+1)+' / '+orderedCaptured.length;
+ const commands=newly||orderedCaptured.length===1?[]:[['上一张',()=>showPhoto(albumIndex-1)],['下一张',()=>showPhoto(albumIndex+1)]];
  commands.push([newly?'收进相册':finished?'回到信里':'合上相册',closeDialog,true]);
  dialog(captions[id],[img,note||page],commands);
  popup.onkeydown=e=>{
