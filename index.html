@@ -202,7 +202,26 @@ const route=[
  [871,226,'letter','拆开四年后的信','tap','圣诞快乐，脑挠。']]]
 ];
 // 同一天的地点属于同一幕。场景仍按路线推进，但幕编号只随日期变化。
-const dayScenes=[[0,1,2],[3],[4,5],[6,7,8],[9],[10,11],[12]];
+const dayScenes=[[0,1,2],[3],[4,5],[6,7,8],[9],[10,11],[12]];// 分散小游戏类型，避免单一玩法在整段旅程中反复出现。
+const varietyGames=['focus','lights','pairs','meal','warm','pose','stars','roll','wipe','expose','swing'];
+const varietyAlternatives={
+ focus:['stars','wipe','expose'],lights:['pairs','warm','swing'],pairs:['lights','meal','stars'],meal:['warm','pose','roll'],
+ warm:['swing','expose','focus'],pose:['swing','stars','wipe'],stars:['focus','roll','expose'],roll:['focus','stars','wipe'],
+ wipe:['expose','warm','lights'],expose:['stars','focus','warm'],swing:['pose','roll','stars']
+};
+function balanceMiniGames(){
+ const counts={};
+ route.forEach(scene=>scene[4].forEach(item=>{const game=item[4];counts[game]=(counts[game]||0)+1}));
+ route.forEach(scene=>scene[4].forEach(item=>{
+  const game=item[4];
+  if(!varietyGames.includes(game)||counts[game]<=3)return;
+  const options=(varietyAlternatives[game]||[]).filter(next=>(counts[next]||0)<3);
+  if(!options.length)return;
+  options.sort((a,b)=>(counts[a]||0)-(counts[b]||0));
+  counts[game]--;item[4]=options[0];counts[options[0]]=(counts[options[0]]||0)+1;
+ }));
+}
+balanceMiniGames();
 const dayForScene=scene=>dayScenes.findIndex(group=>group.includes(scene));
 const dayCount=dayScenes.length;
 const captions={
@@ -439,10 +458,15 @@ const boards=[[-88,-29],[0,-29],[88,-29],[-88,27],[0,27],[88,27]];
 const stars=[[-104,21],[-64,-25],[-14,9],[22,-30],[65,14],[107,-15]];
 const lampNotes=[-97,-32,32,97];
 let activity=null;
+const playableGames=new Set(['pairs','lights','focus','roll','wipe','warm','expose','swing','pose','stars','meal']);
 function beginActivity(game){
+ if(!playableGames.has(game)){
+  // Keep an accidental or future route typo from trapping the player in a blank minigame.
+  activity=null;flush();refresh();bubble('这一步已经完成，我们继续往前走。',1.8);return;
+ }
  flush();hideBubble();let randomOrder=[0,1,2,2,1,0];
  for(let i=5;i>0;i--){let j=Math.floor(Math.random()*(i+1));[randomOrder[j],randomOrder[i]]=[randomOrder[i],randomOrder[j]]}
- activity={game,time:0,x:0,y:0,cursor:0,progress:0,n:0,wait:0,reveal:0,deck:randomOrder,matched:[],open:[],notes:[chapter%4,(chapter+2)%4,(chapter+1)%4,(chapter+3)%4,chapter%4],mask:new Set(),round:0,miss:0};
+ activity={game,time:0,x:0,y:0,cursor:0,progress:0,n:0,wait:0,reveal:0,catchY:-62,catchX:0,angle:0,deck:randomOrder,matched:[],open:[],notes:[chapter%4,(chapter+2)%4,(chapter+1)%4,(chapter+3)%4,chapter%4],mask:new Set(),round:0,miss:0};
  $('prompt').hidden=true;refresh();
 }
 function playHint(){
@@ -458,6 +482,8 @@ function playHint(){
  swing:'秋千经过金色区域时，按一下互动键或轻点画面，蹬腿3次。',
  pose:'白色光点进入金色区域时，按一下互动键或轻点画面。',
  stars:'沿着星光连线。点亮下一颗金星，或用方向键把光点移过去。',
+ catch:'接住从天上落下的星星。左右移动篮子，星星落到金色区域时按互动。',
+ orbit:'转动星环，让光点对准金色缺口后按互动，完成3次。',
  meal:'选好后按互动键，或者直接点你喜欢的那一份。'
  };
  return hints[a.game]
@@ -479,7 +505,12 @@ function isHit(a){return Math.abs(wave(a))<(a.game==='swing' ? .39 : .30)+Math.m
 function hitActivity(pt){
  let a=activity;if(!a||a.wait>0)return;
  let {game}=a;
- if(game==='pairs'){
+ if(game==='catch'){
+ if(a.catchY>30&&Math.abs(a.x-a.catchX)<30){a.n++;a.catchY=-62;a.flash=.25;if(a.n===3)a.win=.45}else{a.miss++;a.catchY=-62;a.flash=.25}
+ }else if(game==='orbit'){
+ let targetAngle=(a.time*1.15)%(Math.PI*2),diff=Math.atan2(Math.sin(a.angle-targetAngle),Math.cos(a.angle-targetAngle));
+ if(Math.abs(diff)<.34){a.n++;a.flash=.25;if(a.n===3)a.win=.45}else{a.miss++;a.flash=.25}
+ }else if(game==='pairs'){
  if(pt){let index=boards.findIndex(([x,y])=>Math.abs(pt.x-x)<38&&Math.abs(pt.y-y)<25);if(index<0)return;a.cursor=index}
  let i=a.cursor;if(a.matched.includes(i)||a.open.includes(i))return;
  a.open.push(i);
@@ -509,10 +540,14 @@ function markWipe(a){
 function activeTick(dt,m){
  let a=activity;if(!a)return;
  a.time+=dt;a.wait-=dt;a.flash=Math.max(0,(a.flash||0)-dt);
+ if(a.game==='catch'){a.catchY+=dt*92;if(a.catchY>70){a.catchY=-62;a.miss++}a.x=clamp(a.x+m.x*125*dt,-112,112)}
+ if(a.game==='orbit'){a.angle+=m.x*dt*2.8}
+
  if(a.win!=null){a.win-=dt;if(a.win<=0)finish(a.choice);return}
  if(a.game==='pairs'&&a.wait<=0&&a.open.length===2)a.open=[];
  if(a.game==='lights'&&a.reveal<0){a.reveal+=dt*1.32;if(a.reveal>=0)refresh()}
  if(['focus','roll','wipe','stars'].includes(a.game)){
+
  let vel=a.game==='roll'?61:89;
  a.x=clamp(a.x+m.x*vel*dt,-118,118);a.y=clamp(a.y+m.y*vel*dt,-53,53);
  if(a.game==='wipe'&&(m.x||m.y||pointer?.mode==='wipe'))markWipe(a);
@@ -562,6 +597,14 @@ function renderActivity(){
  for(let i=0;i<2;i++){let x=i?64:-64;panel(x-53,-44,106,88,i===a.cursor?'#804255':'#27405d');if(i===a.cursor)frame(x,0,54,45,gold);
  if(chapter===5){prop('cake',x,13,true);motif(x,-28,i);txt(i?'鱼鱼':'脑挠',x,34,cream,12)}
  else {prop(i?'cake':'cup',x,14,true);txt(i?'巧克力蛋糕':'热汤',x,34,cream,12)}}
+ }else if(game==='catch'){
+ let cx=a.catchX,cy=a.catchY;
+ for(let i=0;i<18;i++){let x=-125+i*15;R(x,58,8,3,'#29435f')}
+ R(a.x-25,56,50,7,gold);R(a.x-18,49,36,7,coral);glow(cx,cy,15,'#ffe68a66');jewel(cx,cy,gold,7);
+ }else if(game==='orbit'){
+ let targetAngle=(a.time*1.15)%(Math.PI*2),r=47;O(0,0,58,58,'#203b58');O(0,0,47,47,'#0b172c');
+ ctx.save();ctx.rotate(targetAngle);R(36,-4,22,8,gold);ctx.restore();
+ let px=Math.cos(a.angle)*r,py=Math.sin(a.angle)*r;glow(px,py,13,a.flash?cream:'#70d6d8');jewel(px,py,cream,5);
  }else if(game==='stars'){
  for(let i=0;i<50;i++)R(rng(i)*250-125,rng(i+25)*110-55,1,1,'#80a8bc');
  stars.forEach(([x,y],i)=>{if(i&&i<a.n)L(...stars[i-1],x,y,'#65dda2',2);jewel(x,y,i===a.n?gold:i<a.n?'#65dda2':'#5d728c',i===a.n?8:5)});
@@ -581,7 +624,7 @@ function renderActivity(){
  glow(0,5,72,'#faac6566');actor({x:-75+55*a.progress,y:34,face:1},false);actor({x:75-55*a.progress,y:34,face:-1},true);
  if(a.progress>.8)motif(0,-38,0)
  }
- let count={pairs:3,lights:a.round+3,roll:3,swing:3,pose:2,stars:6,focus:2}[game];
+ let count={pairs:3,lights:a.round+3,roll:3,swing:3,pose:2,stars:6,focus:2,catch:3,orbit:3}[game];
  if(count){for(let i=0;i<count;i++)jewel((i-(count-1)/2)*14,74,i<a.n?gold:'#58718c',4)}
  if(!count||game==='focus'){if(game!=='meal'){let y=count?-76:70;R(-100,y,200,4,'#416080');R(-100,y,200*clamp(a.progress,0,1),4,gold)}}
  })
@@ -609,7 +652,7 @@ let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),d
 const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
 const drawCharacter=(p,pose=false)=>actor(p,p===yuyu,pose);
 const labels={plane:'去程航班',town:'雷克雅未克',cafe:'街角餐厅',bay:'海岸与冰湖',snow:'雪地',feast:'平安夜',falls:'冰瀑布',aurora:'极光之夜',roofs:'雷克雅未克',church:'教堂广场',spa:'温泉',boat:'海上',home:'返程航班'};
-const icons={pairs:'翻牌',meal:'选择',stars:'连星',lights:'点灯',pose:'拍照',swing:'蹬腿',expose:'按住',warm:'按住',roll:'滚动',focus:'取景',wipe:'擦雾'};
+const icons={pairs:'翻牌',meal:'选择',stars:'连星',catch:'接星',orbit:'转环',lights:'点灯',pose:'拍照',swing:'蹬腿',expose:'按住',warm:'按住',roll:'滚动',focus:'取景',wipe:'擦雾'};
 function persist(){
  try{localStorage.setItem(storeKey,JSON.stringify({chapter,step,x:player().x,y:player().y,controller,finished,captured,seconds}))}catch(e){}
 }
@@ -689,7 +732,8 @@ function attempt(){
  if(phase!=='street'||activity||popup.open||!target())return;
  if(!isNear()){bubble('再靠近一点，走到金色标记旁。',1.6);return}
  let act=target()[4];
- if(act==='tap')finish();else{beginActivity(act);if(act==='lights'){activity.reveal=-3.6;refresh()}}
+ if(act==='tap')finish();else if(playableGames.has(act)){beginActivity(act);if(act==='lights'){activity.reveal=-3.6;refresh()}}
+ else{finish()}
 }
 function turnToYuyu(){
  if(phase!=='street'||activity||popup.open)return;
