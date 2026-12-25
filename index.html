@@ -39,6 +39,7 @@ dialog{padding:22px;width:min(92vw,580px);max-height:92svh;border:2px solid #eac
 dialog::backdrop{background:#030c1bc9}
 dialog h2{margin:6px 0 14px;font-size:23px}dialog p{margin:12px 0;text-align:left;line-height:1.9}
 dialog img{width:100%;max-height:54svh;object-fit:contain;background:#0c172c;margin:0 auto 8px;display:block}
+dialog img.real-photo{image-rendering:auto;object-fit:contain;border:2px solid #eac18a;box-shadow:0 3px #07101d;background:#07101d}
 dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 .gold{background:#ffcc82;border-color:#ffe6ae;color:#342641}
 #book{color:var(--gold)}
@@ -819,12 +820,69 @@ function dialog(title,lines,commands){
  popup.append(actions);if(!popup.open)popup.showModal();actions.querySelector('.gold')?.focus({preventScroll:true});popup.scrollTop=0
 }
 function closeDialog(){photoToken++;popup.close();flush();if(finished)ending()}
-function showPhoto(i,newly=false,note=''){
+const originalPhotos={
+ '13_39_9478':'2022_12_22_13_39_IMG_9478.JPG',
+ '13_57_9495':'2022_12_22_13_57_IMG_9495.JPG',
+ '19_36_9549':'2022_12_22_19_36_IMG_9549.JPG',
+ '20_03_9558':'2022_12_22_20_03_IMG_9558.JPG',
+ '14_31_9704':'2022_12_23_14_31_IMG_9704.JPG',
+ '16_24_9828':'2022_12_23_16_24_IMG_9828.JPG',
+ '11_35_9952':'2022_12_24_11_35_IMG_9952.JPG',
+ '20_28_0014':'2022_12_24_20_28_IMG_0014.JPG',
+ '13_35_0103':'2022_12_25_13_35_IMG_0103.JPG',
+ '22_45_0205':'2022_12_25_22_45_IMG_0205.JPG',
+ '13_11_0290':'2022_12_26_13_11_IMG_0290.JPG',
+ '14_55_0389':'2022_12_27_14_55_IMG_0389.JPG',
+ '16_51_0460':'2022_12_27_16_51_IMG_0460.JPG',
+ '14_29_0626':'2022_12_28_14_29_IMG_0626.JPG',
+ '15_42_0656':'2022_12_28_15_42_IMG_0656.JPG'
+};
+let encryptedPhotosPromise=null;
+const decryptedPhotos=new Map();
+async function loadEncryptedPhotos(){
+ if(encryptedPhotosPromise)return encryptedPhotosPromise;
+ encryptedPhotosPromise=(async()=>{
+  const response=await fetch('photos.enc',{cache:'no-store'});
+  if(!response.ok)throw new Error('photo bundle unavailable');
+  const buffer=await response.arrayBuffer(),bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  let offset=0;
+  const magic=new TextDecoder().decode(bytes.slice(offset,offset+5));offset+=5;
+  if(magic!=='ICPH1')throw new Error('invalid photo bundle');
+  const count=bytes[offset++];
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('2022'));
+  const key=await crypto.subtle.importKey('raw',digest,{name:'AES-GCM'},false,['decrypt']);
+  for(let n=0;n<count;n++){
+   const nameLength=view.getUint16(offset,true);offset+=2;
+   const name=new TextDecoder().decode(bytes.slice(offset,offset+nameLength));offset+=nameLength;
+   const mimeByte=bytes[offset++];
+   const iv=bytes.slice(offset,offset+12);offset+=12;
+   const cipherLength=view.getUint32(offset,true);offset+=4;
+   const ciphertext=bytes.slice(offset,offset+cipherLength);offset+=cipherLength;
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ciphertext);
+   decryptedPhotos.set(name,new Blob([plain],{type:mimeByte===1?'image/jpeg':'application/octet-stream'}));
+  }
+ })();
+ return encryptedPhotosPromise;
+}
+async function photoUrlFor(id){
+ const name=originalPhotos[id];
+ if(!name)return null;
+ await loadEncryptedPhotos();
+ const blob=decryptedPhotos.get(name);
+ return blob?URL.createObjectURL(blob):null;
+}
+async function showPhoto(i,newly=false,note=''){
  if(!captured.length){dialog('旅行相册',['第一张照片在去程的舷窗旁。完成取景后，照片会留在这里。'],[['合上',closeDialog,true]]);return}
  albumIndex=(i+captured.length)%captured.length;
  let id=captured[albumIndex],data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id)),img=new Image();
- img.alt=captions[id];img.style.imageRendering='pixelated';
- if(snapshots.has(id))img.src=snapshots.get(id).toDataURL();
+ img.alt=captions[id];
+ if(originalPhotos[id]){
+  try{
+   const url=await photoUrlFor(id);
+   if(url){img.src=url;img.className='real-photo'}
+  }catch(error){console.warn('photo bundle could not be opened',error)}
+ }
+ else if(snapshots.has(id)){img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated'}
  else{
  let old=chapter,oldBack=back,oldKind=kind,oldWorld=world;
  chapter=route.indexOf(data);prepare();let dest=data[4].find(v=>v[6]===id);
