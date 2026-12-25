@@ -112,7 +112,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
  <div id="prompt" hidden></div><div id="bubble" hidden></div>
  <div id="joy" hidden><div id="stick"></div></div>
  </div>
- <div id="controls"><div id="hint" aria-live="polite"></div><div id="keys"></div><button id="leave" hidden>退出重试</button></div>
+ <div id="controls"><div id="hint" aria-live="polite"></div><div id="keys"></div><button id="leave" hidden>退出重试</button><button id="skipMini" hidden>跳过小游戏（测试）</button></div>
 </section>
 <div id="pad" aria-label="触屏控制">
  <button data-dir="left" aria-label="左移">←</button>
@@ -674,7 +674,7 @@ function syncBgm(){
  }else{bgm.playbackRate=profile.rate;if(bgm.paused)startBgm();}
 }
 bgm.addEventListener('error',()=>{if(bgmTrack!=='flight.wav'){bgmTrack='';bgm.src='flight.wav';bgm.load();startBgm()}});const touchUI=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-const storeKey='naonao.iceland.journey.v1';
+const testMode=new URLSearchParams(location.search).has('test');\nconst storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
@@ -1178,6 +1178,7 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
 
 
 
