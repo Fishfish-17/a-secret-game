@@ -345,6 +345,7 @@ function drawFlight(d,p){
 </script>
 <script>
 function actor(p,girl,pose=false){
+ girl=!girl;
  const marine=kind==='boat'&&step>0, santa=(kind==='town'&&step>0)||kind==='cafe'||kind==='feast';
  let coat=marine?'#d84141':girl?'#fff5e2':'#293650',shade=marine?'#963440':girl?'#c4bac5':'#171e37',hair=girl?'#ac5838':'#161932',hi=girl?'#e09254':'#3b4560',skin='#ffd4b1';
  let swing=p.moving?Math.sin(p.stride):0;
