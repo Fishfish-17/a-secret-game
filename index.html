@@ -842,7 +842,8 @@ function render(snapshot=false){
  prompt.style.left=clamp(sx/view*100,isClose?31:16,isClose?69:84)+'%';
  prompt.style.top=(isClose?Math.max(31,(ty-84)/2.7):52)+'%'
  }else if(!prompt.hidden)prompt.hidden=true;
- let hint=isClose?(touchUI?'点一下眼前的物件，或按「互动」。':'按E、空格或点眼前的物件。'):(Math.abs(tx-a.x)<39?(ty<a.y?'往上走一点。':'往下走一点。'):'按住方向移动，靠近金色标记后互动。');
+ let roleHint=controller==='naonao'?'按住方向移动，控制脑挠靠近金色标记后互动。':'按住方向移动，控制鱼鱼靠近金色标记后互动。';
+ let hint=isClose?(touchUI?'点一下眼前的物件，或按「互动」。':'按E、空格或点眼前的物件。'):(Math.abs(tx-a.x)<39?(ty<a.y?'往上走一点。':'往下走一点。'):roleHint);
  if($('hint').textContent!==hint)$('hint').textContent=hint
 }
 function frameLoop(now){
