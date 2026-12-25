@@ -127,9 +127,8 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 const route=[
 ['飞往冰岛',22,'plane',920,[
  [176,209,'bag','拿上相机','tap','鱼鱼：相机在我这里。'],
- [381,167,'pass','拼好登机牌','pairs','鱼鱼：登机牌收好了。'],
- [673,168,'window','看窗外的红机翼','focus','鱼鱼：云下面已经是雪山了。','19_33_9527'],
- [848,224,'exit','下飞机','tap','鱼鱼：第一脚雪，终于踩到冰岛了。','01_09_0043']]],
+ [673,168,'window','拍下飞机外的照片','focus','鱼鱼：飞机外面好漂亮……脑挠，我来找你了。','19_33_9527'],
+ [848,224,'exit','下飞机去找脑挠','tap','鱼鱼：落地了，脑挠，你在哪儿？']]],
 ['铃铛下的那顶帽子',22,'town',1120,[
  [189,216,'hat','戴上圣诞帽','tap','鱼鱼：帽子尖歪了一点。嗯，刚好。'],
  [415,168,'tree','按亮橱窗的灯串','lights','脑挠：现在整条街都亮起来了。'],
@@ -588,6 +587,7 @@ const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
+let reunionStage=0,reunionHold=0,reunionTimer=0;
 let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),directions=new Map(),snapshots=new Map();
 const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
 const labels={plane:'去程航班',town:'雷克雅未克',cafe:'街角餐厅',bay:'海岸与冰湖',snow:'雪地',feast:'平安夜',falls:'冰瀑布',aurora:'极光之夜',roofs:'雷克雅未克',church:'教堂广场',spa:'温泉',boat:'海上',home:'返程航班'};
@@ -625,9 +625,15 @@ function refresh(){
  $('place').textContent=(info[1]?'2022.12.'+info[1]:'2022 · 回程')+'　/　'+labels[kind];
  $('title').textContent=info[0];$('part').textContent='ICELAND　'+String(chapter+1).padStart(2,'0')+' / 13';
  $('book').textContent='相册 '+captured.length+'/17';
- $('task').textContent=obj?obj[3]:'下一站';
- $('progress').textContent=(Math.min(step+1,levels().length))+' / '+levels().length;
- $('hint').textContent=activity?playHint():'按住方向移动，靠近金色标记后互动。';
+ if(phase==='reunion'){
+  $('task').textContent=reunionStage===0?'找到脑挠':'脑挠抱住你了';
+  $('progress').textContent=reunionStage===0?'寻找中':'相遇';
+  $('hint').textContent=reunionStage===0?'鱼鱼：我现在去找脑挠。靠近他后按住空格。':'鱼鱼：脑挠，终于找到你了！';
+ }else{
+  $('task').textContent=obj?obj[3]:'下一站';
+  $('progress').textContent=(Math.min(step+1,levels().length))+' / '+levels().length;
+  $('hint').textContent=activity?playHint():'按住方向移动，靠近金色标记后互动。';
+ }
  $('keys').innerHTML=activity?'方向键选取　<kbd>E</kbd> / 空格互动　<kbd>Esc</kbd>返回':'<kbd>WASD</kbd> / 方向键移动　<kbd>E</kbd> / 空格互动';
  $('use').textContent=activity?icons[activity.game]:'互动';
  $('use').disabled=!!activity&&['wipe','roll','focus','stars'].includes(activity.game);
@@ -643,7 +649,14 @@ function enter(reset=true){
  else {naonao.x=98;naonao.y=194;naonao.face=1;yuyu.x=Math.max(17,naonao.x-43);yuyu.y=naonao.y-3;yuyu.face=1}
  prepare();refresh();hideBubble();render();persist()
 }
-function beginNext(){
+function startReunion(){
+ flush();phase='reunion';reunionStage=0;reunionHold=0;reunionTimer=0;step=levels().length;
+ controller='yuyu';yuyu.x=105;yuyu.y=194;yuyu.face=1;naonao.x=820;naonao.y=194;naonao.face=-1;
+ camera=0;refresh();hideBubble();bubble('鱼鱼：我现在去找脑挠。',3.4);render()
+}
+function completeReunion(){
+ flush();reunionStage=0;reunionHold=0;reunionTimer=0;controller='naonao';chapter=1;step=0;enter();bubble('脑挠：找到你了！这次我来带路。',3.8);persist()
+}function beginNext(){
  if(chapter+1===route.length){finished=true;step=levels().length-1;phase='street';persist();ending();return}
  chapter++;step=0;enter();bubble('第'+(chapter+1)+'幕　·　'+route[chapter][0],1.9)
 }
@@ -661,6 +674,7 @@ function turnToYuyu(){
 function finish(answer){
  if(phase!=='street'||!target())return;
  let [, , , ,game,msg,photo]=target();
+ if(chapter===0&&game==='tap'&&target()[2]==='exit'){step++;startReunion();persist();return}
  if(game==='meal'&&chapter===2)msg=answer?'鱼鱼：第一口给你，第二口……也给你。':'鱼鱼：脑挠，你在哪儿？我的眼镜起雾了。';
  if(game==='meal'&&chapter===5)msg=answer?'脑挠：鱼鱼，这块巧克力最多，给你。':'鱼鱼：这块巧克力最多，留给你。';
  flush();activity=null;phase='pause';$('prompt').hidden=true;naonao.face=yuyu.x<naonao.x?-1:1;yuyu.face=-naonao.face;
@@ -708,6 +722,20 @@ function tick(dt){
   }
   return
  }
+ if(phase==='reunion'){
+  if(reunionStage===1){
+   reunionTimer+=dt;if(reunionTimer>=2.2)completeReunion();
+   return
+  }
+  let m=getMotion(),dx=clamp(yuyu.x+m.x*dt*85,32,world-23)-yuyu.x,dy=clamp(yuyu.y+m.y*dt*69,156,239)-yuyu.y;
+  travel(yuyu,dx,dy);
+  let dist=Math.hypot(yuyu.x-naonao.x,yuyu.y-naonao.y);
+  if(dist<54){
+   if(held()){reunionHold+=dt}else reunionHold=0;
+   if(reunionHold>=1.05){reunionStage=1;reunionTimer=0;clearMovement();refresh();bubble('鱼鱼：脑挠！我找到你了！',3.2)}
+  }else reunionHold=0;
+  return
+ }
  if(phase==='pause'){delay-=dt;if(delay<=0)resumeRoute();return}
  let m=getMotion();
  if(activity){activeTick(dt,m);return}
@@ -729,9 +757,19 @@ function drawMarker(px,py,near){
  O(px,py,22,5,'#15203c88');O(px,py,20,4,c);O(px,py,16,3,'#345273');
  let h=py-72+2*Math.sin(clock*3);jewel(px,h,ink,9);jewel(px,h,c,7);jewel(px,h,cream,3)
 }
-function render(snapshot=false){
+function renderReunion(){
+ ctx.drawImage(back,-camera,0);weather();ctx.save();ctx.translate(-camera,0);
+ if(reunionStage===0){drawMarker(naonao.x,naonao.y-8,Math.hypot(yuyu.x-naonao.x,yuyu.y-naonao.y)<54)}
+ let actors=[{y:yuyu.y,draw:()=>actor(yuyu,true)},{y:naonao.y,draw:()=>{
+  if(reunionStage===1){let t=Math.min(1,reunionTimer/2.2),lift=Math.sin(t*Math.PI)*34;ctx.save();ctx.translate(naonao.x,naonao.y-lift);ctx.rotate(t*Math.PI*4);actor({x:0,y:0,face:naonao.face},false);ctx.restore()}
+  else actor(naonao,false)
+ }}];actors.sort((a,b)=>a.y-b.y);for(let e of actors)e.draw();ctx.restore();flakes();
+ const prompt=$('prompt');
+ if(reunionStage===0&&Math.hypot(yuyu.x-naonao.x,yuyu.y-naonao.y)<54){prompt.hidden=false;prompt.textContent='按住空格 / E，让鱼鱼抱起脑挠';prompt.style.left='50%';prompt.style.top='45%'}else prompt.hidden=true;
+}function render(snapshot=false){
  let a=player(),b=controller==='naonao'?yuyu:naonao,obj=target();camera=clamp(a.x-view*.38,0,world-view);
  ctx=screenCtx;
+ if(phase==='reunion'){renderReunion();return}
  if(phase==='flight'){drawFlight(chapter===0?1:-1,reduced ? .5 : delay/5.2);return}
  ctx.drawImage(back,-camera,0);weather();
  ctx.save();ctx.translate(-camera,0);
@@ -977,6 +1015,11 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
+
+
+
+
 
 
 
