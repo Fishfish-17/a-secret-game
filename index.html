@@ -679,7 +679,7 @@ const testMode=new URLSearchParams(location.search).has('test');
 const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
-let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
+let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0,letterOpened=false;
 let transitionNext=-1,transitionTimer=0,transitionDuration=2.4,transitionBack=null,transitionWorld=0,transitionKind='';
 let sleepNext=-1,sleepTimer=0,sleepDuration=2.4;
 let reunionStage=0,reunionHold=0,reunionTimer=0;
@@ -1029,7 +1029,7 @@ function dialog(title,lines,commands){
  }
  popup.append(actions);if(!popup.open)popup.showModal();actions.querySelector('.gold')?.focus({preventScroll:true});popup.scrollTop=0
 }
-function closeDialog(){photoToken++;popup.close();flush();if(finished)ending()}
+function closeDialog(){photoToken++;popup.close();flush();if(finished)ending(letterOpened)}
 const originalPhotos={
  '13_39_9478':'2022_12_22_13_39_IMG_9478.JPG',
  '13_57_9495':'2022_12_22_13_57_IMG_9495.JPG',
@@ -1148,9 +1148,21 @@ async function showPhoto(i,newly=false,note=''){
 function newTrip(){
  dialog('重新从飞机出发？',['这会重置本次旅程的进度和相册。'],[
  ['保留进度',()=>finished?ending():closeDialog(),true],
- ['重新出发',()=>{finished=false;popup.close();chapter=step=seconds=0;captured=[];snapshots.clear();enter();bubble('鱼鱼：相机在前面那个红箱子里。',3.3)}]])
+ ['重新出发',()=>{finished=false;letterOpened=false;popup.close();chapter=step=seconds=0;captured=[];snapshots.clear();enter();bubble('鱼鱼：相机在前面那个红箱子里。',3.3)}]])
 }
-function ending(){
+function ending(opened=false){
+ letterOpened=opened;
+ if(!letterOpened){
+  const total=5;let count=0;
+  const note=document.createElement('p');note.textContent='信封封得很紧，连续按几下，把这封信拆开吧。';
+  const progress=document.createElement('p');progress.className='mono';
+  const update=()=>{progress.textContent='拆信进度　'+count+' / '+total};
+  const open=()=>{count++;update();if(count>=total){letterOpened=true;ending(true)}};
+  update();
+  dialog('给脑挠的圣诞信',[note,progress],[['拆信',open,true],['先不拆',closeDialog]]);
+  popup.onkeydown=e=>{if(!e.repeat&&['Space','Enter'].includes(e.code)){e.preventDefault();open()}};
+  return;
+ }
  dialog('给脑挠的圣诞信',letter,[['翻看相册',()=>showPhoto(0),true],['再去一次冰岛',newTrip]])
 }
 function help(){
