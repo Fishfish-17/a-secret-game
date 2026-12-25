@@ -607,6 +607,7 @@ let transitionNext=-1,transitionTimer=0,transitionDuration=2.4,transitionBack=nu
 let reunionStage=0,reunionHold=0,reunionTimer=0;
 let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),directions=new Map(),snapshots=new Map();
 const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
+const drawCharacter=(p,pose=false)=>actor(p,p===yuyu,pose);
 const labels={plane:'去程航班',town:'雷克雅未克',cafe:'街角餐厅',bay:'海岸与冰湖',snow:'雪地',feast:'平安夜',falls:'冰瀑布',aurora:'极光之夜',roofs:'雷克雅未克',church:'教堂广场',spa:'温泉',boat:'海上',home:'返程航班'};
 const icons={pairs:'翻牌',meal:'选择',stars:'连星',lights:'点灯',pose:'拍照',swing:'蹬腿',expose:'按住',warm:'按住',roll:'滚动',focus:'取景',wipe:'擦雾'};
 function persist(){
@@ -649,7 +650,7 @@ function refresh(){
  }else{
   $('task').textContent=obj?obj[3]:'下一站';
   $('progress').textContent=(Math.min(step+1,levels().length))+' / '+levels().length;
-  $('hint').textContent=activity?playHint():'按住方向移动，靠近金色标记后互动。';
+   $('hint').textContent=activity?playHint():(controller==='naonao'?'按住方向移动，控制脑挠靠近金色标记后互动。':'按住方向移动，控制鱼鱼靠近金色标记后互动。');
  }
  $('keys').innerHTML=activity?'方向键选取　<kbd>E</kbd> / 空格互动　<kbd>Esc</kbd>返回':'<kbd>WASD</kbd> / 方向键移动　<kbd>E</kbd> / 空格互动';
  $('use').textContent=activity?icons[activity.game]:'互动';
@@ -812,7 +813,7 @@ function render(snapshot=false){
   let p=clamp(transitionTimer/transitionDuration,0,1),oldCamera=clamp(a.x-view*.38,0,world-view),nextCamera=clamp((a.x-78)-view*.38,0,transitionWorld-view);
   ctx.drawImage(back,-oldCamera,0);
   ctx.save();ctx.globalAlpha=p;ctx.drawImage(transitionBack,-nextCamera,0);ctx.restore();
-  ctx.save();ctx.translate(-oldCamera,0);actor(a,true);if(controller==='naonao')actor(b,false);ctx.restore();
+  ctx.save();ctx.translate(-oldCamera,0);drawCharacter(a);if(controller==='naonao')drawCharacter(b);ctx.restore();
   $('prompt').hidden=true;return
  }
  ctx.drawImage(back,-camera,0);weather();
@@ -823,7 +824,7 @@ function render(snapshot=false){
  if(done&&['hat','box','scarf','bag','pass','snowball','stone'].includes(type))return;
  elements.push({y,draw:()=>prop(type,x,y,!done)})
  });
- elements.push({y:a.y+.1,draw:()=>actor(a,true,snapshot||phase==='pause')},{y:b.y,draw:()=>actor(b,false)});
+ elements.push({y:a.y+.1,draw:()=>drawCharacter(a,snapshot||phase==='pause')},{y:b.y,draw:()=>drawCharacter(b)});
  elements.sort((p,q)=>p.y-q.y);
  if(obj&&!snapshot&&phase==='street')drawMarker(obj[0],obj[1],isNear());
  for(let e of elements)e.draw();
