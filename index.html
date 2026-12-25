@@ -102,7 +102,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 <main>
 <header>
  <div><small id="part">ICELAND　01 / 7</small><h1 id="title">飞往冰岛</h1></div>
- <div class="row"><button id="book">相册 0/17</button><button id="help">玩法</button><button id="restart">从头开始</button></div>
+ <div class="row"><button id="book">相册 0/16</button><button id="help">玩法</button><button id="restart">从头开始</button></div>
 </header>
 <section id="frame">
  <div id="screen">
@@ -641,7 +641,7 @@ function refresh(){
  let info=route[chapter],obj=target();
  $('place').textContent=(info[1]?'2022.12.'+info[1]:'2022 · 回程')+'　/　'+labels[kind];
  $('title').textContent=info[0];$('part').textContent='ICELAND　'+String(dayForScene(chapter)+1).padStart(2,'0')+' / '+dayCount;
- $('book').textContent='相册 '+captured.length+'/17';
+ $('book').textContent='相册 '+captured.length+'/'+photoTotal;
  if(phase==='reunion'){
   $('task').textContent=reunionStage===0?'找到脑挠':'脑挠抱住你了';
   $('progress').textContent=reunionStage===0?'寻找中':'相遇';
@@ -709,7 +709,7 @@ function finish(answer){
  step++;delay=photo ? .65 : 2.65;refresh();bubble(msg,photo?4:2.6);
  $('hint').textContent=msg;$('task').textContent='✓ '+levels()[step-1][3];$('progress').textContent=step+' / '+levels().length;
  persist();
- if(photo){$('book').textContent='相册 '+captured.length+'/17';showPhoto(captured.indexOf(photo),true,msg)}
+ if(photo){$('book').textContent='相册 '+captured.length+'/'+photoTotal;showPhoto(captured.indexOf(photo),true,msg)}
 }
 function resumeRoute(){
  if(chapter===0&&step===3){flight(1);return}
@@ -945,29 +945,40 @@ const originalPhotos={
  '16_45_0439':'2022_12_27_16_45_IMG_0439.JPG',
  '22_55_0580':'2022_12_27_22_55_IMG_0580.JPG'
 };
+const photoTotal=route.reduce((total,scene)=>total+scene[4].filter(task=>task[5]&&task[6]).length,0);
 let encryptedPhotosPromise=null;
 const decryptedPhotos=new Map();
 async function loadEncryptedPhotos(){
  if(encryptedPhotosPromise)return encryptedPhotosPromise;
  encryptedPhotosPromise=(async()=>{
-  const response=await fetch('photos.enc',{cache:'no-store'});
-  if(!response.ok)throw new Error('photo bundle unavailable');
-  const buffer=await response.arrayBuffer(),bytes=new Uint8Array(buffer),view=new DataView(buffer);
-  let offset=0;
-  const magic=new TextDecoder().decode(bytes.slice(offset,offset+5));offset+=5;
-  if(magic!=='ICPH1')throw new Error('invalid photo bundle');
-  const count=bytes[offset++];
-  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('2022'));
-  const key=await crypto.subtle.importKey('raw',digest,{name:'AES-GCM'},false,['decrypt']);
-  for(let n=0;n<count;n++){
-   const nameLength=view.getUint16(offset,true);offset+=2;
-   const name=new TextDecoder().decode(bytes.slice(offset,offset+nameLength));offset+=nameLength;
-   const mimeByte=bytes[offset++];
-   const iv=bytes.slice(offset,offset+12);offset+=12;
-   const cipherLength=view.getUint32(offset,true);offset+=4;
-   const ciphertext=bytes.slice(offset,offset+cipherLength);offset+=cipherLength;
-   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ciphertext);
-   decryptedPhotos.set(name,new Blob([plain],{type:mimeByte===1?'image/jpeg':'application/octet-stream'}));
+  try{
+   const response=await fetch('photos.enc',{cache:'no-store'});
+   if(!response.ok)throw new Error('photo bundle unavailable');
+   const buffer=await response.arrayBuffer(),bytes=new Uint8Array(buffer),view=new DataView(buffer);
+   let offset=0;
+   const magic=new TextDecoder().decode(bytes.slice(offset,offset+5));offset+=5;
+   if(magic!=='ICPH1')throw new Error('invalid photo bundle');
+   const count=bytes[offset++];
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('2022'));
+   const key=await crypto.subtle.importKey('raw',digest,{name:'AES-GCM'},false,['decrypt']);
+   for(let n=0;n<count;n++){
+    if(offset+2>bytes.length)break;
+    const nameLength=view.getUint16(offset,true);offset+=2;
+    if(offset+nameLength+1+12+4>bytes.length)break;
+    const name=new TextDecoder().decode(bytes.slice(offset,offset+nameLength));offset+=nameLength;
+    const mimeByte=bytes[offset++];
+    const iv=bytes.slice(offset,offset+12);offset+=12;
+    const cipherLength=view.getUint32(offset,true);offset+=4;
+    if(offset+cipherLength>bytes.length)break;
+    const ciphertext=bytes.slice(offset,offset+cipherLength);offset+=cipherLength;
+    try{
+     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ciphertext);
+     decryptedPhotos.set(name,new Blob([plain],{type:mimeByte===1?'image/jpeg':'application/octet-stream'}));
+    }catch(error){console.warn('photo entry could not be decrypted',name,error)}
+   }
+  }catch(error){
+   encryptedPhotosPromise=null;
+   throw error;
   }
  })();
  return encryptedPhotosPromise;
@@ -984,17 +995,15 @@ async function showPhoto(i,newly=false,note=''){
  albumIndex=(i+captured.length)%captured.length;
  let id=captured[albumIndex],data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id)),img=new Image();
  img.alt=captions[id];
- if(originalPhotos[id]){
-  // Open the result dialog immediately with the in-memory scene snapshot.
-  // The encrypted original replaces it as soon as the browser finishes decrypting.
-  if(snapshots.has(id)){img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated';img.className='photo-loading'}
- }
- else if(snapshots.has(id)){img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated'}
- else{
+ if(snapshots.has(id)){
+  img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated';img.className=originalPhotos[id]?'photo-loading':'photo-fallback';
+ }else{
  let old=chapter,oldBack=back,oldKind=kind,oldWorld=world;
- chapter=route.indexOf(data);prepare();let dest=data[4].find(v=>v[6]===id);
- let pic=document.createElement('canvas');pic.width=400;pic.height=270;ctx=pic.getContext('2d');ctx.drawImage(back,-clamp(dest[0]-200,0,world-400),0);actor({x:175,y:208,face:1},false);actor({x:226,y:207,face:-1},true,true);ctx=screenCtx;
- img.src=pic.toDataURL();chapter=old;back=oldBack;kind=oldKind;world=oldWorld;
+  if(data){
+   chapter=route.indexOf(data);prepare();let dest=data[4].find(v=>v[6]===id);
+   let pic=document.createElement('canvas');pic.width=400;pic.height=270;ctx=pic.getContext('2d');ctx.drawImage(back,-clamp(dest[0]-200,0,world-400),0);actor({x:175,y:208,face:1},false);actor({x:226,y:207,face:-1},true,true);ctx=screenCtx;
+   img.src=pic.toDataURL();chapter=old;back=oldBack;kind=oldKind;world=oldWorld;
+  }else img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540"><rect width="100%" height="100%" fill="#0c172c"/><text x="50%" y="50%" fill="#eac18a" text-anchor="middle" font-size="28">照片正在加载</text></svg>');
  }
  const page='12.'+data[1]+'　'+id.slice(0,2)+':'+id.slice(3,5)+'　·　'+(albumIndex+1)+' / '+captured.length;
  const commands=newly||captured.length===1?[]:[['上一张',()=>showPhoto(albumIndex-1)],['下一张',()=>showPhoto(albumIndex+1)]];
@@ -1008,7 +1017,12 @@ async function showPhoto(i,newly=false,note=''){
   const requestToken=photoToken;
   photoUrlFor(id).then(url=>{
    if(requestToken!==photoToken||!popup.open)return;
-   if(url){img.src=url;img.className='real-photo';img.style.imageRendering=''}
+   if(url){
+    const fallback=img.src;
+    img.onload=()=>{if(requestToken===photoToken&&popup.open){img.className='real-photo';img.style.imageRendering=''}};
+    img.onerror=()=>{img.onerror=null;img.src=fallback;img.className='photo-fallback';img.style.imageRendering='pixelated'};
+    img.src=url;
+   }else if(!img.src)img.className='photo-fallback';
   }).catch(error=>console.warn('photo bundle could not be opened',error));
  }
 
