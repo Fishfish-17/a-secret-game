@@ -943,3 +943,27 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
+<script>
+(()=>{
+ const originalShowPhoto=showPhoto;
+ showPhoto=async function(i,newly=false,note=''){
+  if(newly&&captured.length){
+   const index=(i+captured.length)%captured.length;
+   const id=captured[index];
+   if(originalPhotos[id]&&snapshots.has(id)){
+    albumIndex=index;
+    const data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id));
+    const img=new Image();
+    img.src=snapshots.get(id).toDataURL();
+    img.style.imageRendering='pixelated';
+    img.alt=captions[id];
+    const page='12.'+data[1]+'　'+id.slice(0,2)+':'+id.slice(3,5)+'　·　'+(albumIndex+1)+' / '+captured.length;
+    dialog(captions[id],[img,note||page],[['收进相册',closeDialog,true]]);
+    popup.onkeydown=e=>{if(e.code==='KeyE'&&!e.repeat){e.preventDefault();e.stopPropagation();closeDialog()}};
+   }
+  }
+  return originalShowPhoto(i,newly,note);
+ };
+})();
+</script>
