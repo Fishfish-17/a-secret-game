@@ -97,7 +97,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 <main>
 <header>
  <div><small id="part">ICELAND　01 / 13</small><h1 id="title">飞往冰岛</h1></div>
- <div class="row"><button id="book">相册 0/15</button><button id="help">玩法</button></div>
+ <div class="row"><button id="book">相册 0/17</button><button id="help">玩法</button></div>
 </header>
 <section id="frame">
  <div id="screen">
@@ -127,12 +127,12 @@ const route=[
 ['飞往冰岛',22,'plane',920,[
  [176,209,'bag','拿上相机','tap','鱼鱼：相机归我。脑挠，你拿着登机牌。'],
  [381,167,'pass','拼好登机牌','pairs','脑挠：找到了，我们坐在一起！'],
- [673,168,'window','看窗外的红机翼','focus','鱼鱼：云下面的白色，已经是雪山了。','13_39_9478'],
- [848,224,'exit','下飞机','tap','鱼鱼：脑挠，第一脚雪留给你踩。','13_57_9495']]],
+ [673,168,'window','看窗外的红机翼','focus','鱼鱼：云下面的白色，已经是雪山了。','19_33_9527'],
+ [848,224,'exit','下飞机','tap','鱼鱼：脑挠，第一脚雪留给你踩。','01_09_0043']]],
 ['铃铛下的那顶帽子',22,'town',1120,[
  [189,216,'hat','戴上圣诞帽','tap','鱼鱼：帽子尖歪了一点。嗯，刚好。'],
  [415,168,'tree','按亮橱窗的灯串','lights','脑挠：现在整条街都亮起来了。'],
- [769,209,'bell','回头，扶一扶帽子','focus','鱼鱼：这张我可要好好留着。','19_36_9549'],
+ [769,209,'bell','回头，扶一扶帽子','focus','鱼鱼：这张我可要好好留着。','13_15_0067'],
  [1041,169,'door','推开餐厅的门','tap','鱼鱼：手冻僵了吧，进来暖暖。']]],
 ['第一顿晚饭',22,'cafe',855,[
  [162,172,'coat','把围巾挂起来','tap','脑挠：帽子嘛，先不摘！'],
@@ -162,12 +162,12 @@ const route=[
  [720,225,'cup','暖一暖手','warm','鱼鱼：来，捧一会儿我的杯子。'],
  [926,162,'rail','在瀑布前合照','focus','脑挠：我们两个的帽子都快装不下啦。','13_35_0103'],
  [1154,218,'car','坐车去找极光','tap','鱼鱼：天晴了，今晚试试运气。']]],
-['圣诞夜，抬头看',25,'aurora',1140,[
+['维京酒吧与极光',25,'aurora',1140,[
  [212,169,'lamp','调暗路灯','tap','鱼鱼：慢一点，让眼睛适应黑暗。'],
  [481,226,'scope','把星星连起来','stars','脑挠：那一小块，是不是有一点绿？'],
  [704,169,'bench','和鱼鱼一起等','warm','鱼鱼：看，往山那边看。'],
- [912,225,'camera','给夜空长曝光','expose','脑挠：鱼鱼，你也抬头看呀。','22_45_0205'],
- [1065,170,'car','带着照片回城','tap','鱼鱼：嗯，刚才的样子我记住了。']]],
+ [912,225,'camera','给夜空长曝光','expose','脑挠：鱼鱼，你也抬头看呀。','20_30_0164'],
+ [1065,170,'car','带着照片回城','tap','鱼鱼：嗯，刚才的样子我记住了。','22_39_0200']]],
 ['屋顶上的小城',26,'roofs',1180,[
  [233,225,'map','拼好城市地图','pairs','鱼鱼：找找我们第一晚走过的那条街。'],
  [450,169,'scope','找一找彩色屋顶','focus','脑挠：那些小房子好像积木。'],
@@ -179,11 +179,11 @@ const route=[
  [438,221,'swing','坐上秋千，蹬腿','swing','鱼鱼：抓稳了！最高的那一下，正好拍到。','14_55_0389'],
  [717,166,'bench','掸掉靴子上的雪','tap','鱼鱼：鞋子里进雪了吗？'],
  [973,220,'car','坐车去泡温泉','tap','脑挠：出发！']]],
-['雾里找鱼鱼',27,'spa',987,[
+['蓝湖温泉',27,'spa',987,[
  [193,223,'coat','挂好外套','tap','鱼鱼：雾好大，一会儿别走散了。'],
  [437,168,'pool','沿着灯光找路','lights','脑挠：好像看见你的眼镜了。'],
- [717,224,'camera','擦掉镜头上的水汽','wipe','鱼鱼：哈哈，还是雾蒙蒙的。','16_51_0460'],
- [912,168,'door','去更衣室','tap','鱼鱼：明天去海上吹吹风。']]],
+ [717,224,'camera','擦掉镜头上的水汽','wipe','鱼鱼：哈哈，还是雾蒙蒙的。','16_45_0439'],
+ [912,168,'door','去更衣室','tap','鱼鱼：明天去海上吹吹风。','22_55_0580']]],
 ['向海面挥挥手',28,'boat',1280,[
  [188,226,'coat','穿好红色防寒服','tap','鱼鱼：穿好啦。去甲板上吧！'],
  [464,168,'scope','用望远镜寻找海鸟','focus','脑挠：那边！一只小小的白点。'],
@@ -200,7 +200,9 @@ const captions={
  '13_39_9478':'飞往冰岛','13_57_9495':'云层下的雪山','19_36_9549':'帽子有一点歪','20_03_9558':'圣诞帽也来吃饭了',
  '14_31_9704':'粉色的山尖','16_24_9828':'夕阳下的我们','11_35_9952':'一头的雪','20_28_0014':'平安夜快乐',
  '13_35_0103':'冰柱下的两个人','22_45_0205':'那一点点绿','13_11_0290':'通往海边的路','14_55_0389':'再高一点',
- '16_51_0460':'雾里看你','14_29_0626':'风把手套吹起来了','15_42_0656':'海的另一边'
+ '16_51_0460':'雾里看你','14_29_0626':'风把手套吹起来了','15_42_0656':'海的另一边',
+ '19_33_9527':'飞机窗外，只有鱼鱼一个人的航班','01_09_0043':'落地冰岛后的第一张合照','13_15_0067':'冰洞里的圣诞合影',
+ '20_30_0164':'维京酒吧','22_39_0200':'维京酒吧之后，抬头看极光','16_45_0439':'蓝湖温泉','22_55_0580':'蓝湖温泉里的雾气'
 };
 const letter=['脑挠，','四年前的圣诞节，我们去了冰岛。','翻照片的时候，我又看了一遍你在教堂前荡秋千的样子。','你飞得那么高，还记得回头看我。','要是再去一次，你还走前面吧。','我跟着你。','圣诞快乐！','鱼鱼　·　2026.12.25'];
 const aside=[
@@ -575,23 +577,24 @@ const popup=$('dialog'),reduced=matchMedia('(prefers-reduced-motion: reduce)').m
 const touchUI=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
+let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
 let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),directions=new Map(),snapshots=new Map();
-const levels=()=>route[chapter][4],target=()=>levels()[step],isNear=()=>target()&&Math.hypot(naonao.x-target()[0],naonao.y-target()[1])<=43;
+const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
 const labels={plane:'去程航班',town:'雷克雅未克',cafe:'街角餐厅',bay:'海岸与冰湖',snow:'雪地',feast:'平安夜',falls:'冰瀑布',aurora:'极光之夜',roofs:'雷克雅未克',church:'教堂广场',spa:'温泉',boat:'海上',home:'返程航班'};
 const icons={pairs:'翻牌',meal:'选择',stars:'连星',lights:'点灯',pose:'拍照',swing:'蹬腿',expose:'按住',warm:'按住',roll:'滚动',focus:'取景',wipe:'擦雾'};
 function persist(){
- try{localStorage.setItem(storeKey,JSON.stringify({chapter,step,x:naonao.x,y:naonao.y,finished,captured,seconds}))}catch(e){}
+ try{localStorage.setItem(storeKey,JSON.stringify({chapter,step,x:player().x,y:player().y,controller,finished,captured,seconds}))}catch(e){}
 }
 function restore(){
  try{let p=JSON.parse(localStorage.getItem(storeKey));
  if(!p||!Number.isInteger(p.chapter)||!Number.isInteger(p.step)||!route[p.chapter]||p.step<0||p.step>route[p.chapter][4].length||!Array.isArray(p.captured))return;
- chapter=p.chapter;step=p.step;seconds=p.seconds||0;captured=p.captured.filter(j=>Object.hasOwn(captions,j));finished=!!p.finished;
+ chapter=p.chapter;step=p.step;seconds=p.seconds||0;captured=p.captured.filter(j=>Object.hasOwn(captions,j));finished=!!p.finished;controller=p.controller|| (chapter===0?'yuyu':'naonao');
  if(step===levels().length){
   if(chapter===route.length-1){step--;finished=true}
   else{chapter++;step=0;return}
  }
- naonao.x=clamp(p.x||100,44,route[chapter][3]-28);naonao.y=clamp(p.y||190,158,237)
+ player().x=clamp(p.x||100,44,route[chapter][3]-28);player().y=clamp(p.y||190,158,237)
  }catch(e){}
 }
 function clearMovement(){
@@ -612,7 +615,7 @@ function refresh(){
  let info=route[chapter],obj=target();
  $('place').textContent=(info[1]?'2022.12.'+info[1]:'2022 · 回程')+'　/　'+labels[kind];
  $('title').textContent=info[0];$('part').textContent='ICELAND　'+String(chapter+1).padStart(2,'0')+' / 13';
- $('book').textContent='相册 '+captured.length+'/15';
+ $('book').textContent='相册 '+captured.length+'/17';
  $('task').textContent=obj?obj[3]:'下一站';
  $('progress').textContent=(Math.min(step+1,levels().length))+' / '+levels().length;
  $('hint').textContent=activity?playHint():'按住方向移动，靠近金色标记后互动。';
@@ -623,8 +626,9 @@ function refresh(){
 }
 function enter(reset=true){
  flush();phase='street';activity=null;
- if(reset){naonao.x=98;naonao.y=194;naonao.face=1}
- yuyu.x=Math.max(17,naonao.x-43);yuyu.y=naonao.y-3;yuyu.face=1;
+ if(reset){controller=chapter===0?'yuyu':'naonao';player().x=98;player().y=194;player().face=1}
+ if(controller==='yuyu'){naonao.x=-100;naonao.y=194;yuyu.x=98;yuyu.y=194;yuyu.face=1}
+ else {naonao.x=98;naonao.y=194;naonao.face=1;yuyu.x=Math.max(17,naonao.x-43);yuyu.y=naonao.y-3;yuyu.face=1}
  prepare();refresh();hideBubble();render();persist()
 }
 function beginNext(){
@@ -655,7 +659,7 @@ function finish(answer){
  step++;delay=photo ? .65 : 2.65;refresh();bubble(msg,photo?4:2.6);
  $('hint').textContent=msg;$('task').textContent='✓ '+levels()[step-1][3];$('progress').textContent=step+' / '+levels().length;
  persist();
- if(photo){$('book').textContent='相册 '+captured.length+'/15';showPhoto(captured.indexOf(photo),true,msg)}
+ if(photo){$('book').textContent='相册 '+captured.length+'/17';showPhoto(captured.indexOf(photo),true,msg)}
 }
 function resumeRoute(){
  if(chapter===0&&step===3){flight(1);return}
@@ -688,19 +692,19 @@ function tick(dt){
  if(phase==='flight'){
   delay+=dt;
   if(delay>(reduced?1.4:5.2)){
-   if(chapter===0){phase='street';refresh();flush()}else beginNext()
+   if(chapter===0){controller='naonao';naonao.x=98;naonao.y=194;yuyu.x=55;yuyu.y=191;phase='street';refresh();flush();persist()}else beginNext()
   }
   return
  }
  if(phase==='pause'){delay-=dt;if(delay<=0)resumeRoute();return}
  let m=getMotion();
  if(activity){activeTick(dt,m);return}
- const a=naonao,b=yuyu;
+ const a=player(),b=controller==='naonao'?yuyu:naonao;
  let dx=clamp(a.x+m.x*dt*85,32,world-23)-a.x,dy=clamp(a.y+m.y*dt*69,156,239)-a.y;
  travel(a,dx,dy);
  let dist=Math.hypot(a.x-b.x,a.y-b.y),ratio=dist>41?Math.min((dist-41)/dist,dt*108/dist):0;
  travel(b,(a.x-b.x)*ratio,(a.y-b.y)*ratio);
- if(!b.moving)b.face=a.x>=b.x?1:-1;
+ if(!b.moving&&controller==='naonao')b.face=a.x>=b.x?1:-1;
  if(dist<29&&a.moving){
   let lane=a.y>194?-1:1;
   b.y=clamp(b.y+lane*dt*68,148,243)
@@ -712,7 +716,7 @@ function drawMarker(px,py,near){
  let h=py-72+2*Math.sin(clock*3);jewel(px,h,ink,9);jewel(px,h,c,7);jewel(px,h,cream,3)
 }
 function render(snapshot=false){
- let a=naonao,b=yuyu,obj=target();camera=clamp(a.x-view*.38,0,world-view);
+ let a=player(),b=controller==='naonao'?yuyu:naonao,obj=target();camera=clamp(a.x-view*.38,0,world-view);
  ctx=screenCtx;
  if(phase==='flight'){drawFlight(chapter===0?1:-1,reduced ? .5 : delay/5.2);return}
  ctx.drawImage(back,-camera,0);weather();
@@ -785,7 +789,7 @@ canvas.onpointerdown=e=>{
  if(g&&!['wipe','focus','roll','expose','warm'].includes(g)){if(activity.win==null)hitActivity(pt);return}
  let mode=g==='wipe'?'wipe':g==='expose'||g==='warm'?'press':'walk';
  let r=canvas.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
- if(mode==='walk'&&e.pointerType==='mouse'){sx=r.left+(g?view/2+activity.x:naonao.x-camera)*r.width/view;sy=r.top+(g?142+activity.y:naonao.y)*r.height/270}
+ if(mode==='walk'&&e.pointerType==='mouse'){let p=player();sx=r.left+(g?view/2+activity.x:p.x-camera)*r.width/view;sy=r.top+(g?142+activity.y:p.y)*r.height/270}
  pointer={id:e.pointerId,mode,x:sx,y:sy,dx:0,dy:0};
  if(mode==='walk'&&e.pointerType!=='mouse'){$('joy').hidden=false;$('joy').style.left=(sx-r.left)+'px';$('joy').style.top=(sy-r.top)+'px'}
  pointerMove(e)
@@ -835,7 +839,14 @@ const originalPhotos={
  '14_55_0389':'2022_12_27_14_55_IMG_0389.JPG',
  '16_51_0460':'2022_12_27_16_51_IMG_0460.JPG',
  '14_29_0626':'2022_12_28_14_29_IMG_0626.JPG',
- '15_42_0656':'2022_12_28_15_42_IMG_0656.JPG'
+ '15_42_0656':'2022_12_28_15_42_IMG_0656.JPG',
+ '19_33_9527':'2022_12_22_19_33_IMG_9527.JPG',
+ '01_09_0043':'2022_12_25_01_09_IMG_0043.JPG',
+ '13_15_0067':'2022_12_25_13_15_IMG_0067.JPG',
+ '20_30_0164':'2022_12_25_20_30_IMG_0164.JPG',
+ '22_39_0200':'2022_12_25_22_39_IMG_0200.JPG',
+ '16_45_0439':'2022_12_27_16_45_IMG_0439.JPG',
+ '22_55_0580':'2022_12_27_22_55_IMG_0580.JPG'
 };
 let encryptedPhotosPromise=null;
 const decryptedPhotos=new Map();
@@ -877,10 +888,9 @@ async function showPhoto(i,newly=false,note=''){
  let id=captured[albumIndex],data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id)),img=new Image();
  img.alt=captions[id];
  if(originalPhotos[id]){
-  try{
-   const url=await photoUrlFor(id);
-   if(url){img.src=url;img.className='real-photo'}
-  }catch(error){console.warn('photo bundle could not be opened',error)}
+  // Open the result dialog immediately with the in-memory scene snapshot.
+  // The encrypted original replaces it as soon as the browser finishes decrypting.
+  if(snapshots.has(id)){img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated';img.className='photo-loading'}
  }
  else if(snapshots.has(id)){img.src=snapshots.get(id).toDataURL();img.style.imageRendering='pixelated'}
  else{
@@ -897,6 +907,13 @@ async function showPhoto(i,newly=false,note=''){
   if(e.code==='KeyE'&&!e.repeat){e.preventDefault();e.stopPropagation();closeDialog()}
   if(!newly&&!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();showPhoto(albumIndex+(e.code==='ArrowRight'?1:-1))}
  };
+ if(originalPhotos[id]){
+  const requestToken=photoToken;
+  photoUrlFor(id).then(url=>{
+   if(requestToken!==photoToken||!popup.open)return;
+   if(url){img.src=url;img.className='real-photo';img.style.imageRendering=''}
+  }).catch(error=>console.warn('photo bundle could not be opened',error));
+ }
 
 }
 function newTrip(){
@@ -944,26 +961,3 @@ $('openTip').hidden=true;
 </script>
 </body></html>
 
-<script>
-(()=>{
- const originalShowPhoto=showPhoto;
- showPhoto=async function(i,newly=false,note=''){
-  if(newly&&captured.length){
-   const index=(i+captured.length)%captured.length;
-   const id=captured[index];
-   if(originalPhotos[id]&&snapshots.has(id)){
-    albumIndex=index;
-    const data=route.find(c=>c[4].some(t=>t[5]&&t[6]===id));
-    const img=new Image();
-    img.src=snapshots.get(id).toDataURL();
-    img.style.imageRendering='pixelated';
-    img.alt=captions[id];
-    const page='12.'+data[1]+'　'+id.slice(0,2)+':'+id.slice(3,5)+'　·　'+(albumIndex+1)+' / '+captured.length;
-    dialog(captions[id],[img,note||page],[['收进相册',closeDialog,true]]);
-    popup.onkeydown=e=>{if(e.code==='KeyE'&&!e.repeat){e.preventDefault();e.stopPropagation();closeDialog()}};
-   }
-  }
-  return originalShowPhoto(i,newly,note);
- };
-})();
-</script>
