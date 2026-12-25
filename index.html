@@ -733,6 +733,7 @@ function refresh(){
  $('use').textContent=activity?icons[activity.game]:'互动';
  $('use').disabled=!!activity&&['wipe','roll','focus','stars'].includes(activity.game);
  $('leave').hidden=!activity;
+ $('skipMini').hidden=!testMode||!activity;
  syncBgm();
 }
 function enter(reset=true){
