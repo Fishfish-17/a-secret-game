@@ -767,6 +767,13 @@ function beginNext(){
  }
  startSceneTransition(chapter+1)
 }
+function skipMiniGame(){
+ if(!testMode||!activity||phase!=='street')return;
+ const choice=activity.choice;
+ activity=null;
+ flush();
+ finish(choice);
+}
 function attempt(){
  if(phase!=='street'||activity||popup.open||!target())return;
  if(!isNear()){bubble('再靠近一点，走到金色标记旁。',1.6);return}
@@ -1009,6 +1016,7 @@ for(let btn of document.querySelectorAll('#pad button')){
 }
 $('screen').oncontextmenu=$('pad').oncontextmenu=e=>e.preventDefault();
 $('leave').onclick=cancelGame;
+$('skipMini').onclick=skipMiniGame;
 window.addEventListener('resize',()=>{flush();resize()});
 </script>
 <script>
