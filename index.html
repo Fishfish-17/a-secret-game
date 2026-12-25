@@ -860,7 +860,7 @@ window.addEventListener('keydown',e=>{
  if(!k&&!use)return;
  if(e.target.tagName==='BUTTON'&&!e.target.closest('#pad')&&['Enter','Space'].includes(e.code))return;
 const canMovePhase=phase==='street'||phase==='transition'||(phase==='reunion'&&reunionStage===0);
- e.preventDefault();if(e.repeat||activeKeys.has(e.code)||!canMovePhase)return;
+ e.preventDefault();if(activeKeys.has(e.code)||!canMovePhase)return;
  if(k&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
  activeKeys.add(e.code);
  if(k)setCursor(k);if(use&&phase==='street')press()
@@ -878,7 +878,7 @@ function pointerMove(e){
  $('stick').style.transform='translate('+j.dx*22+'px,'+j.dy*22+'px)'}
 }
 canvas.onpointerdown=e=>{
- if((phase!=='street'&&phase!=='transition')||pointer||e.button!==0||popup.open)return;
+ if((phase!=='street'&&phase!=='transition'&&!(phase==='reunion'&&reunionStage===0))||pointer||e.button!==0||popup.open)return;
  e.preventDefault();canvas.setPointerCapture(e.pointerId);
  let p=point(e),g=activity?.game,pt={x:p.x-view/2,y:p.y-142};
  if(phase==='street'&&!g&&Math.abs(p.x+camera-yuyu.x)<16&&Math.abs(p.y-yuyu.y+26)<27&&!isNear()){turnToYuyu();return}
