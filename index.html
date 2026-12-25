@@ -222,7 +222,18 @@ function balanceMiniGames(){
  }));
 }
 balanceMiniGames();
-const dayForScene=scene=>dayScenes.findIndex(group=>group.includes(scene));
+// 每种小游戏只保留一关，后续同类互动改为普通互动点。
+const miniGameTypes=new Set(['focus','lights','pairs','meal','warm','pose','stars','roll','wipe','expose','swing']);
+function limitMiniGameRepeats(){
+ const seen=new Set();
+ route.forEach(scene=>scene[4].forEach(item=>{
+  const game=item[4];
+  if(!miniGameTypes.has(game))return;
+  if(seen.has(game)){item[4]='tap';item[3]=item[3]+'（普通互动）';}
+  else seen.add(game);
+ }));
+}
+limitMiniGameRepeats();const dayForScene=scene=>dayScenes.findIndex(group=>group.includes(scene));
 const dayCount=dayScenes.length;
 const captions={
  '13_39_9478':'飞往冰岛','13_57_9495':'云层下的雪山','19_36_9549':'帽子有一点歪','20_03_9558':'圣诞帽也来吃饭了',
@@ -667,6 +678,7 @@ const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
 let transitionNext=-1,transitionTimer=0,transitionDuration=2.4,transitionBack=null,transitionWorld=0,transitionKind='';
+let sleepNext=-1,sleepTimer=0,sleepDuration=2.4;
 let reunionStage=0,reunionHold=0,reunionTimer=0;
 let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),directions=new Map(),snapshots=new Map();
 const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
@@ -746,6 +758,11 @@ function startSceneTransition(next){
 }
 function beginNext(){
  if(chapter+1===route.length){finished=true;step=levels().length-1;phase='street';persist();ending();return}
+ if(dayForScene(chapter+1)!==dayForScene(chapter)){
+  flush();phase='sleepDoor';sleepNext=chapter+1;sleepTimer=0;
+  $('task').textContent='回酒店休息';$('progress').textContent='关门睡觉';$('hint').textContent='回到酒店，关门睡觉，迎接新的一天。';$('prompt').hidden=true;
+  return
+ }
  startSceneTransition(chapter+1)
 }
 function attempt(){
@@ -823,6 +840,14 @@ function tick(dt){
   }
   return
  }
+ if(phase==='sleepDoor'){
+  sleepTimer+=dt;
+  if(sleepTimer>=sleepDuration){
+   chapter=sleepNext;step=0;back=buildScene(chapter).back;world=route[chapter][3];kind=route[chapter][2];sleepNext=-1;sleepTimer=0;
+   phase='street';let a=player();a.x=98;a.y=194;a.moving=false;prepare();refresh();bubble('新的一天开始了。继续往前走吧。',2.2);persist()
+  }
+  return
+ }
  if(phase==='reunion'){
   if(reunionStage===1){
    reunionTimer+=dt;if(reunionTimer>=2.2)completeReunion();
@@ -878,6 +903,18 @@ function render(snapshot=false){
   ctx.drawImage(back,-oldCamera,0);
   ctx.save();ctx.globalAlpha=p;ctx.drawImage(transitionBack,-nextCamera,0);ctx.restore();
   ctx.save();ctx.translate(-oldCamera,0);drawCharacter(a);if(controller==='naonao')drawCharacter(b);ctx.restore();
+  $('prompt').hidden=true;return
+ }
+ if(phase==='sleepDoor'){
+  let t=clamp(sleepTimer/sleepDuration,0,1),open=t<.5?t*2:(1-t)*2;
+  ctx.fillStyle='#11172d';ctx.fillRect(0,0,view,270);
+  ctx.fillStyle='#273454';ctx.fillRect(72,24,336,246);
+  ctx.fillStyle='#4d6388';ctx.fillRect(104,42,272,228);
+  ctx.fillStyle='#17213c';ctx.fillRect(160,52,160,218);
+  let gap=Math.round(open*145);
+  ctx.fillStyle='#6c3a45';ctx.fillRect(160-gap/2,52,80,218);ctx.fillRect(240+gap/2,52,80,218);
+  ctx.fillStyle=cream;ctx.fillRect(226,154,8,8);
+  ctx.fillStyle=gold;ctx.fillRect(198,226,84,4);
   $('prompt').hidden=true;return
  }
  ctx.drawImage(back,-camera,0);weather();
