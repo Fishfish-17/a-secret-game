@@ -666,7 +666,7 @@ function startBgm(){
  if(play&&play.then)play.then(()=>{bgmUnlocked=true}).catch(()=>{});
 }
 function syncBgm(){
- let day=Number(route[chapter]?.[1]??0),profile=bgmDayProfiles[day]||{src:bgmTracks[kind]||'./flight.wav',rate:1,volume:.60,start:0},src=profile.src; if(kind==='church'){profile={src:'./cathedral-bgm.mp3',rate:1,volume:.68,start:0};src=profile.src}
+ let day=chapter===route.length-1?28:Number(route[chapter]?.[1]??0),profile=bgmDayProfiles[day]||{src:bgmTracks[kind]||'./flight.wav',rate:1,volume:.60,start:0},src=profile.src; if(kind==='church'){profile={src:'./cathedral-bgm.mp3',rate:1,volume:.68,start:0};src=profile.src}
  if(bgmTrack!==src||bgmDay!==day){
   bgmTrack=src;bgmDay=day;bgm.playbackRate=profile.rate;fadeBgm(0,180);
   bgm.pause();bgm.src=src;bgm.load();bgm.currentTime=profile.start;
