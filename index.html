@@ -714,8 +714,10 @@ function tick(dt){
  let dx=clamp(a.x+m.x*dt*85,32,world-23)-a.x,dy=clamp(a.y+m.y*dt*69,156,239)-a.y;
  travel(a,dx,dy);
  let dist=Math.hypot(a.x-b.x,a.y-b.y),ratio=dist>41?Math.min((dist-41)/dist,dt*108/dist):0;
- travel(b,(a.x-b.x)*ratio,(a.y-b.y)*ratio);
- if(!b.moving&&controller==='naonao')b.face=a.x>=b.x?1:-1;
+ if(chapter!==0){
+  travel(b,(a.x-b.x)*ratio,(a.y-b.y)*ratio);
+  if(!b.moving&&controller==='naonao')b.face=a.x>=b.x?1:-1
+ }
  if(dist<29&&a.moving){
   let lane=a.y>194?-1:1;
   b.y=clamp(b.y+lane*dt*68,148,243)
@@ -974,6 +976,8 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
+
 
 
 
