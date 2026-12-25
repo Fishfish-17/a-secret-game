@@ -97,7 +97,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 <main>
 <header>
  <div><small id="part">ICELAND　01 / 13</small><h1 id="title">飞往冰岛</h1></div>
- <div class="row"><button id="book">相册 0/17</button><button id="help">玩法</button></div>
+ <div class="row"><button id="book">相册 0/17</button><button id="help">玩法</button><button id="restart">从头开始</button></div>
 </header>
 <section id="frame">
  <div id="screen">
@@ -126,10 +126,10 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 // 互动点依次写横坐标、脚下纵坐标、道具、动作、互动方式、完成对白、照片。
 const route=[
 ['飞往冰岛',22,'plane',920,[
- [176,209,'bag','拿上相机','tap','鱼鱼：相机归我。脑挠，你拿着登机牌。'],
- [381,167,'pass','拼好登机牌','pairs','脑挠：找到了，我们坐在一起！'],
- [673,168,'window','看窗外的红机翼','focus','鱼鱼：云下面的白色，已经是雪山了。','19_33_9527'],
- [848,224,'exit','下飞机','tap','鱼鱼：脑挠，第一脚雪留给你踩。','01_09_0043']]],
+ [176,209,'bag','拿上相机','tap','脑挠：相机在我这里。'],
+ [381,167,'pass','拼好登机牌','pairs','脑挠：登机牌收好了。'],
+ [673,168,'window','看窗外的红机翼','focus','脑挠：云下面已经是雪山了。','19_33_9527'],
+ [848,224,'exit','下飞机','tap','脑挠：第一脚雪，终于踩到冰岛了。','01_09_0043']]],
 ['铃铛下的那顶帽子',22,'town',1120,[
  [189,216,'hat','戴上圣诞帽','tap','鱼鱼：帽子尖歪了一点。嗯，刚好。'],
  [415,168,'tree','按亮橱窗的灯串','lights','脑挠：现在整条街都亮起来了。'],
@@ -202,7 +202,7 @@ const captions={
  '14_31_9704':'粉色的山尖','16_24_9828':'夕阳下的我们','11_35_9952':'一头的雪','20_28_0014':'平安夜快乐',
  '13_35_0103':'冰柱下的两个人','22_45_0205':'那一点点绿','13_11_0290':'通往海边的路','14_55_0389':'再高一点',
  '16_51_0460':'雾里看你','14_29_0626':'风把手套吹起来了','15_42_0656':'海的另一边',
- '19_33_9527':'飞机窗外，只有鱼鱼一个人的航班','01_09_0043':'落地冰岛后的第一张合照','13_15_0067':'冰洞里的圣诞合影',
+ '19_33_9527':'飞机窗外，只有一个人的去程航班','01_09_0043':'落地冰岛后的第一张合照','13_15_0067':'冰洞里的圣诞合影',
  '20_30_0164':'维京酒吧','22_39_0200':'维京酒吧之后，抬头看极光','16_45_0439':'蓝湖温泉','22_55_0580':'蓝湖温泉里的雾气'
 };
 const letter=['脑挠，','四年前的圣诞节，我们去了冰岛。','翻照片的时候，我又看了一遍你在教堂前荡秋千的样子。','你飞得那么高，还记得回头看我。','要是再去一次，你还走前面吧。','我跟着你。','圣诞快乐！','鱼鱼　·　2026.12.25'];
@@ -635,8 +635,10 @@ function refresh(){
 }
 function enter(reset=true){
  flush();phase='street';activity=null;
- if(reset){controller=chapter===0?'yuyu':'naonao';player().x=98;player().y=194;player().face=1}
- if(controller==='yuyu'){naonao.x=-100;naonao.y=194;yuyu.x=98;yuyu.y=194;yuyu.face=1}
+ if(chapter===0)controller='naonao';
+ if(reset){controller='naonao';player().x=98;player().y=194;player().face=1}
+ if(chapter===0){naonao.x=98;naonao.y=194;naonao.face=1;yuyu.x=-100;yuyu.y=194;yuyu.face=1}
+ else if(controller==='yuyu'){naonao.x=-100;naonao.y=194;yuyu.x=98;yuyu.y=194;yuyu.face=1}
  else {naonao.x=98;naonao.y=194;naonao.face=1;yuyu.x=Math.max(17,naonao.x-43);yuyu.y=naonao.y-3;yuyu.face=1}
  prepare();refresh();hideBubble();render();persist()
 }
@@ -701,7 +703,7 @@ function tick(dt){
  if(phase==='flight'){
   delay+=dt;
   if(delay>(reduced?1.4:5.2)){
-   if(chapter===0){controller='naonao';naonao.x=98;naonao.y=194;yuyu.x=55;yuyu.y=191;phase='street';refresh();flush();persist()}else beginNext()
+   if(chapter===0){controller='naonao';naonao.x=98;naonao.y=194;yuyu.x=-100;yuyu.y=194;phase='street';refresh();flush();persist()}else beginNext()
   }
   return
  }
@@ -928,7 +930,7 @@ async function showPhoto(i,newly=false,note=''){
 function newTrip(){
  dialog('重新从飞机出发？',['这会重置本次旅程的进度和相册。'],[
  ['保留进度',()=>finished?ending():closeDialog(),true],
- ['重新出发',()=>{finished=false;popup.close();chapter=step=seconds=0;captured=[];snapshots.clear();enter();bubble('鱼鱼：脑挠，相机在前面那个红箱子里。',3.3)}]])
+ ['重新出发',()=>{finished=false;popup.close();chapter=step=seconds=0;captured=[];snapshots.clear();enter();bubble('脑挠：相机在前面那个红箱子里。',3.3)}]])
 }
 function ending(){
  dialog('给脑挠的圣诞信',letter,[['翻看相册',()=>showPhoto(0),true],['再去一次冰岛',newTrip]])
@@ -943,10 +945,11 @@ function help(){
 popup.oncancel=e=>{e.preventDefault();closeDialog()};
 $('book').onclick=()=>showPhoto(captured.length-1);
 $('help').onclick=help;
+$('restart').onclick=newTrip;
 restore();resize();enter(false);
 document.addEventListener('pointerdown',syncBgm,{passive:true});
 document.addEventListener('keydown',syncBgm,{passive:true});
-if(finished)ending();else if(!step&&!chapter)bubble('鱼鱼：脑挠，相机在前面那个红箱子里。',3.3);
+if(finished)ending();else if(!step&&!chapter)bubble('脑挠：相机在前面那个红箱子里。',3.3);
 requestAnimationFrame(frameLoop);
 $('openTip').hidden=true;
 (()=>{
@@ -971,4 +974,8 @@ $('openTip').hidden=true;
 })();
 </script>
 </body></html>
+
+
+
+
 
