@@ -848,7 +848,7 @@ function tick(dt){
   }else {a.moving=false;transitionTimer+=dt*.8}
   if(transitionTimer>=transitionDuration){
    chapter=transitionNext;step=0;back=transitionBack;world=transitionWorld;kind=transitionKind;transitionNext=-1;transitionBack=null;transitionTimer=0;
-   phase='street';a.x=98;a.y=194;a.moving=false;prepare();refresh();bubble('场景到了这里。继续往前走吧。',2.2);persist()
+   phase='street';a.x=98;a.y=194;a.moving=false; if(chapter===0){naonao.x=-100;naonao.y=194}else{let companion=controller==='yuyu'?naonao:yuyu;companion.x=55;companion.y=191;companion.face=1} prepare();refresh();bubble('场景到了这里。继续往前走吧。',2.2);persist()
   }
   return
  }
@@ -856,7 +856,7 @@ function tick(dt){
   sleepTimer+=dt;
   if(sleepTimer>=sleepDuration){
    chapter=sleepNext;step=0;back=buildScene(chapter).back;world=route[chapter][3];kind=route[chapter][2];sleepNext=-1;sleepTimer=0;
-   phase='street';let a=player();a.x=98;a.y=194;a.moving=false;prepare();refresh();bubble('新的一天开始了。继续往前走吧。',2.2);persist()
+   phase='street';let a=player();a.x=98;a.y=194;a.moving=false;if(chapter===0){naonao.x=-100;naonao.y=194}else{let companion=controller==='yuyu'?naonao:yuyu;companion.x=55;companion.y=191;companion.face=1}prepare();refresh();bubble('新的一天开始了。继续往前走吧。',2.2);persist()
   }
   return
  }
