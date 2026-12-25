@@ -133,7 +133,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 const route=[
 ['飞往冰岛',22,'plane',920,[
  [176,209,'bag','拿上相机','tap','鱼鱼：相机在我这里。'],
- [673,168,'window','拍下飞机外的照片','focus','鱼鱼：飞机外面好漂亮……脑挠，我来找你了。','13_39_9478'],
+[673,168,'window','拍下飞机外的照片','focus','鱼鱼：飞机外好漂亮……去找脑挠咯！','13_39_9478'],
  [848,224,'exit','下飞机去找脑挠','tap','鱼鱼：落地了，脑挠，你在哪儿？']]],
 ['铃铛下的那顶帽子',22,'town',1120,[
  [189,216,'hat','戴上圣诞帽','tap','鱼鱼：帽子尖歪了一点。嗯，刚好。'],
@@ -689,18 +689,10 @@ const drawCharacter=(p,pose=false)=>actor(p,p===yuyu,pose);
 const labels={plane:'去程航班',town:'雷克雅未克',cafe:'街角餐厅',bay:'海岸与冰湖',snow:'雪地',feast:'平安夜',falls:'冰瀑布',aurora:'极光之夜',roofs:'雷克雅未克',church:'教堂广场',spa:'温泉',boat:'海上',home:'返程航班'};
 const icons={pairs:'翻牌',meal:'选择',stars:'连星',catch:'接星',orbit:'转环',lights:'点灯',pose:'拍照',swing:'蹬腿',expose:'按住',warm:'按住',roll:'滚动',focus:'取景',wipe:'擦雾'};
 function persist(){
- try{localStorage.setItem(storeKey,JSON.stringify({chapter,step,x:player().x,y:player().y,controller,finished,captured,seconds}))}catch(e){}
+ // 当前测试版不保存进度，避免旧版本存档把游戏带回过期场景。
 }
 function restore(){
- try{let p=JSON.parse(localStorage.getItem(storeKey));
- if(!p||!Number.isInteger(p.chapter)||!Number.isInteger(p.step)||!route[p.chapter]||p.step<0||p.step>route[p.chapter][4].length||!Array.isArray(p.captured))return;
- chapter=p.chapter;step=p.step;seconds=p.seconds||0;captured=p.captured.filter(j=>Object.hasOwn(captions,j));finished=!!p.finished;controller=p.controller|| (chapter===0?'yuyu':'naonao');
- if(step===levels().length){
-  if(chapter===route.length-1){step--;finished=true}
-  else{chapter++;step=0;return}
- }
- player().x=clamp(p.x||100,44,route[chapter][3]-28);player().y=clamp(p.y||190,158,237)
- }catch(e){}
+ try{localStorage.removeItem(storeKey)}catch(e){}
 }
 function clearMovement(){
  activeKeys.clear();directions.clear();touchUse=false;pointer=null;$('joy').hidden=true;
