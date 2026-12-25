@@ -133,12 +133,12 @@ const route=[
  [189,216,'hat','戴上圣诞帽','tap','鱼鱼：帽子尖歪了一点。嗯，刚好。'],
  [415,168,'tree','按亮橱窗的灯串','lights','脑挠：现在整条街都亮起来了。'],
  [769,209,'bell','回头，扶一扶帽子','focus','鱼鱼：这张我可要好好留着。','13_15_0067'],
- [1041,169,'door','推开餐厅的门','tap','鱼鱼：手冻僵了吧，进来暖暖。']]],
+ [1041,169,'path','沿着街道继续走','tap','鱼鱼：手冻僵了吧，先进去暖暖。']]],
 ['第一顿晚饭',22,'cafe',855,[
  [162,172,'coat','把围巾挂起来','tap','脑挠：帽子嘛，先不摘！'],
  [391,222,'menu','翻开红色菜单','pairs','鱼鱼：脑挠，点你喜欢的。','20_03_9558'],
  [637,168,'cup','选一道喜欢的餐点','meal','鱼鱼：暖和了。再坐一小会儿吧。'],
- [789,228,'door','回去休息','tap','鱼鱼：明天，去海边走走。']]],
+ [789,228,'path','沿街回去休息','tap','鱼鱼：明天，去海边走走。']]],
 ['粉色的海岸',23,'bay',1290,[
  [222,169,'scope','在海面找雪山','focus','脑挠：山尖是粉色的！'],
  [480,228,'stone','沿岸捡一颗黑石头','tap','鱼鱼：你站在那儿，朝我挥挥手。'],
@@ -390,6 +390,7 @@ function prop(type,x,y,live){
  case 'car':R(-32,-18,65,15,coral);R(-20,-32,39,17,coral);R(-17,-29,33,12,navy);R(-1,-30,2,14,coral);for(let i of [-21,20])O(i,-4,6,6,ink);R(26,-16,7,6,cream);break;
  case 'bench':case 'rail':case 'bridge':for(let a of [-24,21])R(a,-31,4,31,ink);R(-29,-32,58,5,wood);R(-29,-32,58,2,snow);R(-29,-19,58,4,wood);break;
  case 'door':case 'exit':R(-18,-61,36,61,ink);R(-15,-58,30,57,wood);R(-11,-54,22,28,'#ffc176');R(-1,-54,2,28,wood);R(-11,-40,22,2,wood);R(9,-20,3,3,gold);R(-21,-64,42,4,cream);break;
+ case 'path':R(-34,-4,68,4,cream);R(-24,-9,16,2,gold);R(8,-9,16,2,gold);R(-7,-24,14,2,cream);jewel(0,-37,gold,5);break;
  case 'coat':R(-1,-54,3,54,wood);R(-12,-2,24,2,wood);R(-14,-49,28,2,wood);R(-12,-43,24,15,coral);R(-8,-45,16,32,coral);R(0,-44,2,30,cream);break;
  case 'flag':R(-6,-50,2,50,ink);R(-4,-50,25,16,'#225798');R(3,-50,5,16,snow);R(-4,-45,25,5,snow);R(4,-50,3,16,coral);R(-4,-44,25,3,coral);break;
  case 'scope':L(0,-25,-12,-1,ink,3);L(0,-25,12,-1,ink,3);L(-12,-26,13,-35,navy,7);R(13,-37,4,11,gold);break;
@@ -853,10 +854,11 @@ window.addEventListener('keydown',e=>{
  let k=keyMap[e.code],use=['KeyE','Space','Enter'].includes(e.code);
  if(!k&&!use)return;
  if(e.target.tagName==='BUTTON'&&!e.target.closest('#pad')&&['Enter','Space'].includes(e.code))return;
- e.preventDefault();if(e.repeat||activeKeys.has(e.code)||phase!=='street')return;
+ const canMovePhase=phase==='street'||phase==='transition';
+ e.preventDefault();if(e.repeat||activeKeys.has(e.code)||!canMovePhase)return;
  if(k&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
  activeKeys.add(e.code);
- if(k)setCursor(k);if(use)press()
+ if(k)setCursor(k);if(use&&phase==='street')press()
 });
 window.addEventListener('keyup',e=>activeKeys.delete(e.code));
 for(let ev of ['blur','pagehide'])window.addEventListener(ev,flush);
@@ -871,11 +873,11 @@ function pointerMove(e){
  $('stick').style.transform='translate('+j.dx*22+'px,'+j.dy*22+'px)'}
 }
 canvas.onpointerdown=e=>{
- if(phase!=='street'||pointer||e.button!==0||popup.open)return;
+ if((phase!=='street'&&phase!=='transition')||pointer||e.button!==0||popup.open)return;
  e.preventDefault();canvas.setPointerCapture(e.pointerId);
  let p=point(e),g=activity?.game,pt={x:p.x-view/2,y:p.y-142};
- if(!g&&Math.abs(p.x+camera-yuyu.x)<16&&Math.abs(p.y-yuyu.y+26)<27&&!isNear()){turnToYuyu();return}
- if(!g&&isNear()&&Math.hypot(p.x+camera-target()[0],p.y-target()[1]+31)<79){attempt();return}
+ if(phase==='street'&&!g&&Math.abs(p.x+camera-yuyu.x)<16&&Math.abs(p.y-yuyu.y+26)<27&&!isNear()){turnToYuyu();return}
+ if(phase==='street'&&!g&&isNear()&&Math.hypot(p.x+camera-target()[0],p.y-target()[1]+31)<79){attempt();return}
  if(g&&!['wipe','focus','roll','expose','warm'].includes(g)){if(activity.win==null)hitActivity(pt);return}
  let mode=g==='wipe'?'wipe':g==='expose'||g==='warm'?'press':'walk';
  let r=canvas.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
@@ -888,9 +890,9 @@ canvas.onpointermove=pointerMove;
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(pointer?.id===e.pointerId){pointer=null;$('joy').hidden=true}};
 for(let btn of document.querySelectorAll('#pad button')){
  btn.onpointerdown=e=>{
- if(popup.open||phase!=='street'||e.button!==0)return;
+ if(popup.open||(phase!=='street'&&phase!=='transition')||e.button!==0)return;
  e.preventDefault();btn.setPointerCapture(e.pointerId);btn.classList.add('on');
- if(btn.id==='use'){touchUse=true;press()}else{directions.set(e.pointerId,btn.dataset.dir);setCursor(btn.dataset.dir)}
+ if(btn.id==='use'){if(phase==='street'){touchUse=true;press()}}else{directions.set(e.pointerId,btn.dataset.dir);setCursor(btn.dataset.dir)}
  };
  btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=e=>{directions.delete(e.pointerId);if(btn.id==='use')touchUse=false;btn.classList.remove('on')};
  btn.onclick=e=>{if(e.detail===0&&btn.id==='use')press()}
