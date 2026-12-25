@@ -96,7 +96,7 @@ dialog .row{justify-content:center;flex-wrap:wrap;margin-top:14px}
 </div>
 <main>
 <header>
- <div><small id="part">ICELAND　01 / 13</small><h1 id="title">飞往冰岛</h1></div>
+ <div><small id="part">ICELAND　01 / 7</small><h1 id="title">飞往冰岛</h1></div>
  <div class="row"><button id="book">相册 0/17</button><button id="help">玩法</button><button id="restart">从头开始</button></div>
 </header>
 <section id="frame">
@@ -196,6 +196,10 @@ const route=[
  [775,166,'window','最后看一次窗外','warm','鱼鱼：因为我一路都走在你后面呀。'],
  [871,226,'letter','拆开四年后的信','tap','圣诞快乐，脑挠。']]]
 ];
+// 同一天的地点属于同一幕。场景仍按路线推进，但幕编号只随日期变化。
+const dayScenes=[[0,1,2],[3],[4,5],[6,7,8],[9],[10,11],[12]];
+const dayForScene=scene=>dayScenes.findIndex(group=>group.includes(scene));
+const dayCount=dayScenes.length;
 const captions={
  '13_39_9478':'飞往冰岛','13_57_9495':'云层下的雪山','19_36_9549':'帽子有一点歪','20_03_9558':'圣诞帽也来吃饭了',
  '14_31_9704':'粉色的山尖','16_24_9828':'夕阳下的我们','11_35_9952':'一头的雪','20_28_0014':'平安夜快乐',
@@ -313,10 +317,16 @@ function ground(){
  if(kind==='spa'){R(0,103,world,42,'#58abb5');for(let i=0;i<world;i+=8)R(i,108+33*rng(i),12,2,'#b4ebdf');for(let i=0;i<world;i+=185){lantern(i+10,150);O(i+70,120,40,10,navy)}}
  if(!['spa','boat'].includes(kind))for(let i=0;i<world;i+=12)O(i,262+Math.sin(i*.03)*3,17,7+Math.round(4*rng(i)),dark?'#88a1ba':'#d7e9f5')
 }
+function buildScene(scene){
+ let nextWorld=route[scene][3],nextKind=route[scene][2],nextBack=document.createElement('canvas');
+ nextBack.width=nextWorld;nextBack.height=270;
+ let previous=ctx,previousWorld=world,previousKind=kind;world=nextWorld;kind=nextKind;ctx=nextBack.getContext('2d');
+ if(nextKind==='plane'||nextKind==='home')plane();else if(nextKind==='cafe'||nextKind==='feast')restaurant();else{sky();ground()}
+ ctx=previous;world=previousWorld;kind=previousKind;
+ return {back:nextBack,world:nextWorld,kind:nextKind};
+}
 function prepare(){
- world=route[chapter][3];kind=route[chapter][2];back=document.createElement('canvas');back.width=world;back.height=270;ctx=back.getContext('2d');
- if(kind==='plane'||kind==='home')plane();else if(kind==='cafe'||kind==='feast')restaurant();else{sky();ground()}
- ctx=screenCtx
+ let scene=buildScene(chapter);back=scene.back;world=scene.world;kind=scene.kind;ctx=screenCtx
 }
 function drawFlight(d,p){
  const outbound=d>0;
@@ -587,6 +597,7 @@ const storeKey='naonao.iceland.journey.v1';
 const naonao={x:100,y:191,face:1,stride:0},yuyu={x:57,y:191,face:1,stride:0};
 let controller='yuyu';
 let chapter=0,step=0,camera=0,seconds=0,lastTime=0,finished=false,captured=[],phase='street',delay=0,bubbleLeft=0;
+let transitionNext=-1,transitionTimer=0,transitionDuration=2.4,transitionBack=null,transitionWorld=0,transitionKind='';
 let reunionStage=0,reunionHold=0,reunionTimer=0;
 let pointer=null,touchUse=false,albumIndex=0,photoToken=0,activeKeys=new Set(),directions=new Map(),snapshots=new Map();
 const levels=()=>route[chapter][4],target=()=>levels()[step],player=()=>controller==='yuyu'?yuyu:naonao,isNear=()=>target()&&Math.hypot(player().x-target()[0],player().y-target()[1])<=43;
@@ -623,7 +634,7 @@ function resize(){
 function refresh(){
  let info=route[chapter],obj=target();
  $('place').textContent=(info[1]?'2022.12.'+info[1]:'2022 · 回程')+'　/　'+labels[kind];
- $('title').textContent=info[0];$('part').textContent='ICELAND　'+String(chapter+1).padStart(2,'0')+' / 13';
+ $('title').textContent=info[0];$('part').textContent='ICELAND　'+String(dayForScene(chapter)+1).padStart(2,'0')+' / '+dayCount;
  $('book').textContent='相册 '+captured.length+'/17';
  if(phase==='reunion'){
   $('task').textContent=reunionStage===0?'找到脑挠':'脑挠抱住你了';
@@ -655,10 +666,17 @@ function startReunion(){
  camera=0;refresh();hideBubble();bubble('鱼鱼：我现在去找脑挠。',3.4);render()
 }
 function completeReunion(){
- flush();reunionStage=0;reunionHold=0;reunionTimer=0;controller='naonao';chapter=1;step=0;enter();bubble('脑挠：找到你了！这次我来带路。',3.8);persist()
-}function beginNext(){
+ flush();reunionStage=0;reunionHold=0;reunionTimer=0;controller='naonao';bubble('脑挠：找到你了！这次我来带路。',3.8);startSceneTransition(1);persist()
+}
+function startSceneTransition(next){
+ if(next<0||next>=route.length){finished=true;phase='street';persist();ending();return}
+ flush();phase='transition';transitionNext=next;transitionTimer=0;transitionBack=buildScene(next).back;transitionWorld=route[next][3];transitionKind=route[next][2];
+ $('task').textContent=dayForScene(next)===dayForScene(chapter)?'继续往前走':'进入下一天';
+ $('progress').textContent='场景渐变';$('hint').textContent='继续向前走，眼前的场景正在变化。';$('prompt').hidden=true;
+}
+function beginNext(){
  if(chapter+1===route.length){finished=true;step=levels().length-1;phase='street';persist();ending();return}
- chapter++;step=0;enter();bubble('第'+(chapter+1)+'幕　·　'+route[chapter][0],1.9)
+ startSceneTransition(chapter+1)
 }
 function attempt(){
  if(phase!=='street'||activity||popup.open||!target())return;
@@ -722,6 +740,15 @@ function tick(dt){
   }
   return
  }
+ if(phase==='transition'){
+  transitionTimer+=dt;
+  let a=player();a.x=clamp(a.x+dt*78,32,world-23);a.stride+=dt*24;a.moving=true;a.face=1;
+  if(transitionTimer>=transitionDuration){
+   chapter=transitionNext;step=0;back=transitionBack;world=transitionWorld;kind=transitionKind;transitionNext=-1;transitionBack=null;transitionTimer=0;
+   phase='street';a.x=98;a.y=194;a.moving=false;prepare();refresh();bubble('场景到了这里。继续往前走吧。',2.2);persist()
+  }
+  return
+ }
  if(phase==='reunion'){
   if(reunionStage===1){
    reunionTimer+=dt;if(reunionTimer>=2.2)completeReunion();
@@ -766,11 +793,19 @@ function renderReunion(){
  }}];actors.sort((a,b)=>a.y-b.y);for(let e of actors)e.draw();ctx.restore();flakes();
  const prompt=$('prompt');
  if(reunionStage===0&&Math.hypot(yuyu.x-naonao.x,yuyu.y-naonao.y)<54){prompt.hidden=false;prompt.textContent='按住空格 / E，让鱼鱼抱起脑挠';prompt.style.left='50%';prompt.style.top='45%'}else prompt.hidden=true;
-}function render(snapshot=false){
+}
+function render(snapshot=false){
  let a=player(),b=controller==='naonao'?yuyu:naonao,obj=target();camera=clamp(a.x-view*.38,0,world-view);
  ctx=screenCtx;
  if(phase==='reunion'){renderReunion();return}
  if(phase==='flight'){drawFlight(chapter===0?1:-1,reduced ? .5 : delay/5.2);return}
+ if(phase==='transition'){
+  let p=clamp(transitionTimer/transitionDuration,0,1),oldCamera=clamp(a.x-view*.38,0,world-view),nextCamera=clamp((a.x-78)-view*.38,0,transitionWorld-view);
+  ctx.drawImage(back,-oldCamera,0);
+  ctx.save();ctx.globalAlpha=p;ctx.drawImage(transitionBack,-nextCamera,0);ctx.restore();
+  ctx.save();ctx.translate(-oldCamera,0);actor(a,true);if(controller==='naonao')actor(b,false);ctx.restore();
+  $('prompt').hidden=true;return
+ }
  ctx.drawImage(back,-camera,0);weather();
  ctx.save();ctx.translate(-camera,0);
  let elements=[];
@@ -980,7 +1015,7 @@ function help(){
  dialog('脑挠带路，鱼鱼跟着',[
  '按住WASD或方向键走动，松开就停。用鼠标时，按住想走的方向，松开鼠标停止。手机上可按方向键或在画面里拖动摇杆。',
  '走到金色标记旁，按E、空格，或点场景里的物件。操作提示会随场景变化。小游戏随时能退出重试。',
- '途中按R，或离开任务点后点鱼鱼，就能回头和他说句话。每一幕都有一句不同的悄悄话。',
+ '途中按R，或离开任务点后点鱼鱼，就能回头和他说句话。每天是一幕，每天都有一句不同的悄悄话。',
  '可以随时翻看旅行相册。浏览器允许时会自动存档，直接打开文件时建议一次玩完。'],[['重新出发',newTrip],['继续旅行',closeDialog,true]])
 }
 popup.oncancel=e=>{e.preventDefault();closeDialog()};
